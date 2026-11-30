@@ -25,3 +25,15 @@
   for(const cid in C){const c=C[cid];(c.pr||[]).forEach(p=>{if(typeof p.q==='string'&&p.q.charCodeAt(0)===0x2063)p.q=glueQ(p.q)});
     if(Array.isArray(c.sum))c.sum=c.sum.map(s=>typeof s==='string'&&s.charCodeAt(0)===0x2063?glueSum(s):s)}
 }catch(e){console.warn('content fix',e)}})();
+// 3) 숫자를 바꿔 만드는 문제의 조사(을/를, 와/과, 으로/로 …)를 앞 글자 소리에 맞게
+(function(){try{
+  const BAT={'0':1,'1':2,'2':0,'3':1,'4':0,'5':0,'6':1,'7':2,'8':2,'9':0,l:2,m:1,n:1,r:2}; // 0 받침 없음, 1 받침, 2 ㄹ받침
+  const kind=ch=>{if(/[가-힣]/.test(ch)){const c=(ch.charCodeAt(0)-0xAC00)%28;return c===0?0:c===8?2:1}return BAT[ch.toLowerCase()]||0};
+  const last=w=>{let s=w.replace(/[\s)\]}⟧']+$/,'');return s.slice(-1)};
+  const fix=t=>typeof t!=='string'?t:t.replace(/([0-9A-Za-z가-힣)\]}⟧'])(을\(를\)|은\(는\)|이\(가\)|와\(과\)|\(으\)로|을|를|은|는|이|가|와|과|으로|로)(?=[\s,.?!]|$)/g,(m,ch,j,off,str)=>{
+    if(/[가-힣]/.test(ch)&&!/\(/.test(j))return m; // 한글 낱말 뒤 조사는 그대로
+    let c=ch;if(/[)\]}⟧]/.test(ch)){const pre=str.slice(0,off);let d=0,i=pre.length-1;for(;i>=0;i--){const x=pre[i];if(/[)\]}⟧]/.test(x))d++;else if(/[(\[{⟦]/.test(x)){if(d===0)break;d--}}c=last(pre.slice(0,i))||ch;const inner=pre.slice(i+1);if(/\d$/.test(inner))c=inner.slice(-1)}
+    const k=kind(c);const base=j.replace(/[()]/g,'');const P={'을를':['를','을','을'],'은는':['는','은','은'],'이가':['가','이','이'],'와과':['와','과','과'],'으로':['로','으로','로'],'로':['로','으로','로'],'을':['를','을','을'],'를':['를','을','을'],'은':['는','은','은'],'는':['는','은','은'],'이':['가','이','이'],'가':['가','이','이'],'와':['와','과','과'],'과':['와','과','과']};
+    const opt=P[base]||P[j];if(!opt)return m;if((j==='이'||j==='가')&&!/[0-9)]/.test(ch))return m;return ch+opt[k]});
+  for(const k in GEN){const g=GEN[k];GEN[k]=function(){const p=g.apply(this,arguments);if(p&&typeof p.q==='string')p.q=fix(p.q);return p}}
+}catch(e){console.warn('josa fix',e)}})();

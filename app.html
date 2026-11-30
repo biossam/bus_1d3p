@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>일일삼제</title><script>var APPVER="11-30 08:58"</script><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="일일삼제"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF8EE"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.recbox{margin:10px 0 12px;padding:12px 14px;border:2px dashed var(--line,#E9DCC6);border-radius:18px;background:var(--card,#fff)}
+<!doctype html><html><head><title>일일삼제</title><script>var APPVER="11-30 09:00"</script><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="일일삼제"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF8EE"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.recbox{margin:10px 0 12px;padding:12px 14px;border:2px dashed var(--line,#E9DCC6);border-radius:18px;background:var(--card,#fff)}
 .recbox .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.recbox .rbtn{border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;background:#FF7563;color:#fff;cursor:pointer}
 .recbox .rbtn.stop{background:#2B2B38}.recbox .rbtn.ghost{background:transparent;color:var(--sub,#8a7f72);border:1.5px solid var(--line,#E9DCC6)}
 .recbox .rt{font-variant-numeric:tabular-nums;font-weight:800}.recbox .dot{width:10px;height:10px;border-radius:50%;background:#FF4B3A;animation:rblink 1s infinite}@keyframes rblink{50%{opacity:.2}}
@@ -4929,6 +4929,18 @@ function qrSVG(text,px){const q=new QRLIB.QRCode(-1,QRLIB.EC.M);q.addData(text);
   for(const cid in C){const c=C[cid];(c.pr||[]).forEach(p=>{if(typeof p.q==='string'&&p.q.charCodeAt(0)===0x2063)p.q=glueQ(p.q)});
     if(Array.isArray(c.sum))c.sum=c.sum.map(s=>typeof s==='string'&&s.charCodeAt(0)===0x2063?glueSum(s):s)}
 }catch(e){console.warn('content fix',e)}})();
+// 3) 숫자를 바꿔 만드는 문제의 조사(을/를, 와/과, 으로/로 …)를 앞 글자 소리에 맞게
+(function(){try{
+  const BAT={'0':1,'1':2,'2':0,'3':1,'4':0,'5':0,'6':1,'7':2,'8':2,'9':0,l:2,m:1,n:1,r:2}; // 0 받침 없음, 1 받침, 2 ㄹ받침
+  const kind=ch=>{if(/[가-힣]/.test(ch)){const c=(ch.charCodeAt(0)-0xAC00)%28;return c===0?0:c===8?2:1}return BAT[ch.toLowerCase()]||0};
+  const last=w=>{let s=w.replace(/[\s)\]}⟧']+$/,'');return s.slice(-1)};
+  const fix=t=>typeof t!=='string'?t:t.replace(/([0-9A-Za-z가-힣)\]}⟧'])(을\(를\)|은\(는\)|이\(가\)|와\(과\)|\(으\)로|을|를|은|는|이|가|와|과|으로|로)(?=[\s,.?!]|$)/g,(m,ch,j,off,str)=>{
+    if(/[가-힣]/.test(ch)&&!/\(/.test(j))return m; // 한글 낱말 뒤 조사는 그대로
+    let c=ch;if(/[)\]}⟧]/.test(ch)){const pre=str.slice(0,off);let d=0,i=pre.length-1;for(;i>=0;i--){const x=pre[i];if(/[)\]}⟧]/.test(x))d++;else if(/[(\[{⟦]/.test(x)){if(d===0)break;d--}}c=last(pre.slice(0,i))||ch;const inner=pre.slice(i+1);if(/\d$/.test(inner))c=inner.slice(-1)}
+    const k=kind(c);const base=j.replace(/[()]/g,'');const P={'을를':['를','을','을'],'은는':['는','은','은'],'이가':['가','이','이'],'와과':['와','과','과'],'으로':['로','으로','로'],'로':['로','으로','로'],'을':['를','을','을'],'를':['를','을','을'],'은':['는','은','은'],'는':['는','은','은'],'이':['가','이','이'],'가':['가','이','이'],'와':['와','과','과'],'과':['와','과','과']};
+    const opt=P[base]||P[j];if(!opt)return m;if((j==='이'||j==='가')&&!/[0-9)]/.test(ch))return m;return ch+opt[k]});
+  for(const k in GEN){const g=GEN[k];GEN[k]=function(){const p=g.apply(this,arguments);if(p&&typeof p.q==='string')p.q=fix(p.q);return p}}
+}catch(e){console.warn('josa fix',e)}})();
 
 // ===== PARTY: 친구랑 놀기 (QR 초대 · 실시간) =====
 const PT_URL=(()=>{try{const o=localStorage.getItem('ptURL');if(o)return o}catch(e){}return /^(localhost|127\.)/.test(location.hostname)?'http://localhost:8790':'https://bus-cat-party.onrender.com'})();
