@@ -48,8 +48,12 @@ else:miss.append(('sh',a))
 a="const fast=p.t!=='self'&&Date.now()-((st.shown&&st.shown[st.j])||0)<3000;"
 if s.count(a)==1:s=s.replace(a,"const fast=false;")
 else:miss.append(('nofast',a))
+for a,b in [("const f=(S.cats||[]).includes(id);return `<button class=\"hcat ${cls} ${f?'found':''}\"","if((S.cats||[]).includes(id))return '';return `<button class=\"hcat ${cls}\""),
+  ("if(!already){S.cats.push(id);el.classList.add('found')}","if(!already){S.cats.push(id);el.classList.add('found');setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),450)},650)}")]:
+    if s.count(a)==1:s=s.replace(a,b)
+    else:miss.append(('hide',a[:60]))
 miss=[m for m in miss if not (m[0]=='-' and ('새 개념 <span' in m[1] or 'class="done"' in m[1] or 'mhcard' in m[1]))]
-css=''.join(open(D+'site/y2/'+c+'.css').read() for c in ['080d3c3','141ab87','7290687'])
+css='.hcat.gone{opacity:0;transform:scale(.3) rotate(-15deg);transition:opacity .4s,transform .4s;pointer-events:none}'+''.join(open(D+'site/y2/'+c+'.css').read() for c in ['080d3c3','141ab87','7290687'])
 i=s.rindex('</style>');s=s[:i]+css+s[i:]
 if 'const STAR_DAY=' not in s:
     i=s.index('function setDone(');s=s[:i]+'const STAR_DAY=30;\n'+s[i:]

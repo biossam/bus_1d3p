@@ -1,4 +1,4 @@
-<!doctype html><html><head><title>일일삼제</title><script>var APPVER="11-26 21:18"</script><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="일일삼제"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF8EE"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.recbox{margin:10px 0 12px;padding:12px 14px;border:2px dashed var(--line,#E9DCC6);border-radius:18px;background:var(--card,#fff)}
+<!doctype html><html><head><title>일일삼제</title><script>var APPVER="11-30 08:58"</script><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="일일삼제"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF8EE"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.recbox{margin:10px 0 12px;padding:12px 14px;border:2px dashed var(--line,#E9DCC6);border-radius:18px;background:var(--card,#fff)}
 .recbox .rrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.recbox .rbtn{border:0;border-radius:999px;padding:10px 16px;font-weight:800;font-size:15px;background:#FF7563;color:#fff;cursor:pointer}
 .recbox .rbtn.stop{background:#2B2B38}.recbox .rbtn.ghost{background:transparent;color:var(--sub,#8a7f72);border:1.5px solid var(--line,#E9DCC6)}
 .recbox .rt{font-variant-numeric:tabular-nums;font-weight:800}.recbox .dot{width:10px;height:10px;border-radius:50%;background:#FF4B3A;animation:rblink 1s infinite}@keyframes rblink{50%{opacity:.2}}
@@ -394,7 +394,7 @@ details:not([open]) summary h3::after{transform:rotate(-90deg)}
 .vec{position:relative;display:inline-block}.vec::before{content:'';position:absolute;left:.05em;right:.15em;top:.02em;border-top:1.3px solid currentColor}.vec::after{content:'';position:absolute;right:.08em;top:-.16em;border:.2em solid transparent;border-left:.32em solid currentColor;border-right:0}
 .calh{margin-bottom:5px}.cw{text-align:center;font-size:11px;font-weight:700;color:var(--sub)}.cw.sun{color:var(--coral)}.cw.sat{color:var(--sky)}
 .cd.fut{background:transparent;border:1.5px dashed var(--line);opacity:.6}.cd.now{box-shadow:0 0 0 2px var(--ink) inset}
-
+.hcat.gone{opacity:0;transform:scale(.3) rotate(-15deg);transition:opacity .4s,transform .4s;pointer-events:none}
 .fastnote{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#FFF3C9;color:#7A5A00;font-size:14px;font-weight:700}
 .rwcard{text-align:center}.rwcard .rwstar{font-size:28px;letter-spacing:2px;margin:2px 0 6px}.rwcard .rwstar b{font-size:22px;color:#E8A400;letter-spacing:0}
 .rwcard p{margin:6px 0}.rwcard .big{margin-top:10px}
@@ -2759,7 +2759,7 @@ function startFix(list){const L=list.slice(0,5);const cids=[...new Set(L.map(x=>
   RUN={mode:'fix',title:'틀린 문제 고치기',steps,i:0,start:Date.now(),re:()=>startFix(list)};go('run');startTick()}
 function weekGift(){const st=streakInfo();if(st.n<7)return;const k=st.start+':'+Math.floor(st.n/7);if(S.giftKey===k)return;S.dex=S.dex||{};const left=BREEDS.filter(b=>!S.dex[b.i]);S.giftKey=k;if(!left.length){save();return}const br=left[Math.floor(Math.random()*left.length)];S.dex[br.i]=today();try{rmEarn(5)}catch(e){}save();
   setTimeout(()=>ask(`<svg viewBox="0 -2 40 36" width="96" height="86">${bFace(br)}</svg>`,'🎁 일주일 연속 공부 선물!',`${st.n}일 연속으로 공부했어요. <b>${esc(br.n)}</b> 고양이가 무료로 도감에 들어왔어요!<br><span class="small">${esc(br.t)}</span>`,[{t:'📖 도감 보기',cls:'go',fn:openDex}],'고마워요'),1200)}
-function hcat(id,html,cls=''){if(catOrd().indexOf(id)>=catSync())return '';const f=(S.cats||[]).includes(id);return `<button class="hcat ${cls} ${f?'found':''}" data-cat="${id}" aria-label="숨은 고양이">${html}</button>`}
+function hcat(id,html,cls=''){if(catOrd().indexOf(id)>=catSync())return '';if((S.cats||[]).includes(id))return '';return `<button class="hcat ${cls}" data-cat="${id}" aria-label="숨은 고양이">${html}</button>`}
 const GARLAND=(()=>{const cols=['#FF7563','#FFC23D','#2FB59E','#5B8DEF','#F7A8C4'];let t='';for(let i=0;i<9;i++){const x=6+i*30;t+=`<path d="M${x} ${8+Math.sin(i/8*Math.PI)*6} l12 0 l-6 13z" fill="${cols[i%5]}"/>`}return `<svg class="sh-garland" viewBox="0 0 282 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q141 22 282 6" stroke="#B98A63" stroke-width="1.5" fill="none"/>${t}</svg>`})();
 const DECOR=[
  `<svg width="40" height="56" viewBox="0 0 40 56"><path d="M20 30 C8 26 6 12 14 8 C18 14 20 22 20 30Z" fill="#2FB59E"/><path d="M20 30 C32 26 34 10 26 6 C22 13 20 22 20 30Z" fill="#43C2A8"/><path d="M20 32 C12 34 4 28 6 22 C12 23 18 27 20 32Z" fill="#7CD7C2"/><path d="M8 34h24l-3 20H11z" fill="#FF8E7C"/><rect x="6" y="32" width="28" height="6" rx="2" fill="#FF7563"/><circle cx="20" cy="45" r="2" fill="#fff" opacity=".7"/></svg>`,
@@ -2795,7 +2795,7 @@ function placeCats(m){
 function findCat(id,el){S.cats=S.cats||[];el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');
   const br=B(id);S.dex=S.dex||{};const first=!S.dex[br.i];
   const already=S.cats.includes(id);
-  if(!already){S.cats.push(id);el.classList.add('found')}
+  if(!already){S.cats.push(id);el.classList.add('found');setTimeout(()=>{el.classList.add('gone');setTimeout(()=>el.remove(),450)},650)}
   if(first)S.dex[br.i]=today();save();
   const n=S.cats.length,v=catSync();document.querySelectorAll('.catn').forEach(x=>x.textContent=n+'/'+v);document.querySelectorAll('.dexn').forEach(x=>x.textContent=Object.keys(S.dex).length);
   const pic=catBig(br);
@@ -4902,6 +4902,33 @@ __e = QRCode;
 return __e})();
 return {QRCode:M['index'],EC:M['QRErrorCorrectLevel']}})();
 function qrSVG(text,px){const q=new QRLIB.QRCode(-1,QRLIB.EC.M);q.addData(text);q.make();const n=q.getModuleCount(),m=2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*m} ${n+2*m}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+
+// ===== 문제 검토 수정 (2026-11-26) =====
+(function(){try{
+  const IS='⁣';
+  // 1) 다른 문항 번호를 가리키던 문제: 문제를 따로 풀어도 뜻이 통하게
+  const R=[
+    ['sg2',5,'q','1번 문항의 타원의','타원 {{x^{2}§16}} + {{y^{2}§4}} = 1의'],
+    ['sg2',8,'q','4번 문항의 타원 위의 점 P에 대하여','타원 {{x^{2}§36}} + {{y^{2}§20}} = 1의 두 초점을 F, F′이라 할 때, 타원 위의 점 P에 대하여'],
+    ['sg2',8,'s','4번의 결과를 그대로 이어 쓰는 문제입니다.','‾{PF} + ‾{PF′} = 2a = 12를 먼저 떠올리면 바로 풀립니다.'],
+    ['sg3',5,'q','1번 문항의 쌍곡선의','쌍곡선 {{x^{2}§4}} − {{y^{2}§5}} = 1의'],
+    ['sg5',11,'q','5번 문항과 같은 상황에서 ','평면 α 밖의 점 P에서 평면 α에 내린 수선의 발을 O, 점 O에서 평면 α 위의 직선 l에 내린 수선의 발을 H라 하자. '],
+    ['sg5',11,'s','5번과 같은 삼수선 장면, 이번에는 다른 변을 구합니다.','삼수선 장면에서 이번에는 빗변이 아닌 다른 변을 구합니다.'],
+    ['sg1',10,'s','4번, 6번 문항이 이 방법의 예라는 점을 들면 좋습니다.','"초점까지의 거리가 6인 점의 x좌표" 같은 문제를 예로 들면 좋습니다.'],
+    ['sg3',8,'s','1번과 같은 방법입니다.','쌍곡선의 초점 → c^{2} = a^{2} + b^{2}로 구합니다.'],
+    ['sg3',12,'s','(예제 4)',''],
+    ['sg4',5,'s','1번과 같은 절차, 위로 열린 포물선입니다.','기울기가 주어진 접선 → y = x + n으로 두고 대입 후 D = 0. 위로 열린 포물선입니다.'],
+    ['sg4',12,'s','8번과 같은 절차, 타원입니다.','접할 때의 상수 → 대입 후 D = 0. 타원입니다.'],
+    ['sg4',13,'s','(공통수학2 유형 1)','(공통수학2 두 직선의 수직 조건)'],
+    ['sg6',5,'s','1번과 같은 규칙입니다.','xy평면 위로의 정사영과 같은 규칙입니다.'],
+    ['sg7',10,'s','(유형 5)','(한낮의 그림자론)']];
+  R.forEach(([cid,i,k,a,b])=>{const p=C[cid]&&C[cid].pr[i];if(p&&typeof p[k]==='string'&&p[k].includes(a))p[k]=p[k].replace(a,b)});
+  // 2) 형광펜(==…==)이 수식 때문에 조각조각 끊긴 것을 하나로 잇기
+  const glueQ=s=>{if(typeof s!=='string'||(s.match(/==/g)||[]).length<=2)return s;const a=s.indexOf('=='),b=s.lastIndexOf('==');return s.slice(0,a+2)+s.slice(a+2,b).replace(/==/g,'')+s.slice(b)};
+  const glueSum=s=>{if(typeof s!=='string'||!s.includes('=='))return s;const t=s.replace(/==/g,'');return t.replace(/"([^"]{1,80})"/g,'=="$1"==')};
+  for(const cid in C){const c=C[cid];(c.pr||[]).forEach(p=>{if(typeof p.q==='string'&&p.q.charCodeAt(0)===0x2063)p.q=glueQ(p.q)});
+    if(Array.isArray(c.sum))c.sum=c.sum.map(s=>typeof s==='string'&&s.charCodeAt(0)===0x2063?glueSum(s):s)}
+}catch(e){console.warn('content fix',e)}})();
 
 // ===== PARTY: 친구랑 놀기 (QR 초대 · 실시간) =====
 const PT_URL=(()=>{try{const o=localStorage.getItem('ptURL');if(o)return o}catch(e){}return /^(localhost|127\.)/.test(location.hostname)?'http://localhost:8790':'https://bus-cat-party.onrender.com'})();
