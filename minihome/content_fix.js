@@ -35,5 +35,6 @@
     let c=ch;if(/[)\]}⟧]/.test(ch)){const pre=str.slice(0,off);let d=0,i=pre.length-1;for(;i>=0;i--){const x=pre[i];if(/[)\]}⟧]/.test(x))d++;else if(/[(\[{⟦]/.test(x)){if(d===0)break;d--}}c=last(pre.slice(0,i))||ch;const inner=pre.slice(i+1);if(/\d$/.test(inner))c=inner.slice(-1)}
     const k=kind(c);const base=j.replace(/[()]/g,'');const P={'을를':['를','을','을'],'은는':['는','은','은'],'이가':['가','이','이'],'와과':['와','과','과'],'으로':['로','으로','로'],'로':['로','으로','로'],'을':['를','을','을'],'를':['를','을','을'],'은':['는','은','은'],'는':['는','은','은'],'이':['가','이','이'],'가':['가','이','이'],'와':['와','과','과'],'과':['와','과','과']};
     const opt=P[base]||P[j];if(!opt)return m;if((j==='이'||j==='가')&&!/[0-9)]/.test(ch))return m;return ch+opt[k]});
-  for(const k in GEN){const g=GEN[k];GEN[k]=function(){const p=g.apply(this,arguments);if(p&&typeof p.q==='string')p.q=fix(p.q);return p}}
+  const nfix=t=>t.replace(/(n\([^()]*\))(은|는)(?=[\s,.?!]|$)/g,'$1는').replace(/(n\([^()]*\))(이|가)(?=[\s,.?!]|$)/g,'$1가').replace(/(n\([^()]*\))(을|를)(?=[\s,.?!]|$)/g,'$1를'); // n(A ∪ B)는: 에이·비·씨·유로 읽어 받침 없음
+  for(const k in GEN){const g=GEN[k];GEN[k]=function(){const p=g.apply(this,arguments);if(p&&typeof p.q==='string')p.q=nfix(fix(p.q));return p}}
 }catch(e){console.warn('josa fix',e)}})();
