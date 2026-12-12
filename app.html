@@ -5356,4 +5356,265 @@ document.addEventListener('click',e=>{if(!PT||!PT.pid||PT.seek)return;const sc=e
 </html>
 
 <script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
-async function hardRefresh(){try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}location.replace(location.pathname+"?r="+Date.now())}</script></body></html>
+async function hardRefresh(){try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}location.replace(location.pathname+"?r="+Date.now())}</script>
+<!-- HOUSE:BEGIN --><style>
+/* ===== HOUSE: 우리 집 전체 보기 ===== */
+.hstog{display:flex;gap:6px;margin:0 0 10px;background:#F3E9DD;border-radius:99px;padding:4px}
+.hstog button{flex:1;border:0;background:transparent;border-radius:99px;padding:8px 6px;font:700 14px 'Jua',sans-serif;color:#7A6658;cursor:pointer}
+.hstog button.on{background:#fff;color:#4A3B33;box-shadow:0 2px 0 #E2D3C2}
+.hshouse{position:relative;isolation:isolate;width:100%;max-width:560px;margin:0 auto;border-radius:16px;overflow:hidden;border:2px solid #4A3B34;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.hssky{position:absolute;inset:0;z-index:-1;background:linear-gradient(#CFEFFF,#EAF8FF 60%,#F6FCFF)}
+.hssky::before,.hssky::after{content:'';position:absolute;width:22%;height:3.2%;background:#fff;border-radius:99px;top:4%;left:6%;box-shadow:12px -6px 0 4px #fff;opacity:.9}
+.hssky::after{left:auto;right:4%;top:10%;transform:scale(.8)}
+.hssvg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hscell{position:absolute;z-index:0;overflow:hidden;border:0;padding:0;cursor:pointer}
+.hswall{position:absolute;left:0;right:0;top:0;height:60%}.hsfloor{position:absolute;left:0;right:0;bottom:0;height:40%;border-top:2px solid #4A3B34;box-shadow:inset 0 8px 10px -8px rgba(0,0,0,.25)}
+.hslab{position:absolute;z-index:900;background:rgba(255,255,255,.88);border:1.5px solid #4A3B33;border-radius:99px;padding:1px 7px;font:700 clamp(9px,2.3vw,12px) sans-serif;color:#4A3B33;white-space:nowrap;max-width:88%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.hsadd{background:repeating-linear-gradient(45deg,#FFF6EA 0 8px,#FBEBD8 8px 16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#B08A6A;font:700 clamp(11px,2.6vw,14px) 'Jua',sans-serif}
+.hsadd b{font-size:clamp(20px,6vw,32px);line-height:1}
+.hsattic{position:absolute;left:50%;top:0;transform:translate(-50%,0);margin-top:calc(var(--a,0) * 1%);display:none}
+.hsi{position:absolute;transform-origin:50% 100%;cursor:pointer}.hsi svg{display:block}
+.hsc{position:absolute;width:6.6%;transform:translate(-50%,-100%);cursor:pointer}
+.hsc svg{display:block;overflow:visible;width:100%;height:auto}
+.hsc.rmwide{width:8.4%}
+.hsc.hshide{filter:saturate(.92)}
+.hsc.gone{opacity:0;transform:translate(-50%,-130%) scale(.6);transition:opacity .5s,transform .5s!important;pointer-events:none}
+.hsc .rmheart{display:block;position:absolute;left:50%;top:-30%;transform:translateX(-50%);font-style:normal;font-size:clamp(12px,3.4vw,18px);animation:rmup 1.4s ease-out forwards}
+.hssmoke{position:absolute;left:75.5%;top:0;width:3%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:0;z-index:2;animation:hssmoke 4s ease-out infinite}
+.hssmoke.s2{animation-delay:2s}
+@keyframes hssmoke{0%{opacity:0;transform:translate(0,40%) scale(.5)}20%{opacity:.9}100%{opacity:0;transform:translate(60%,-160%) scale(1.6)}}
+.hshouse.rmseeking .hsc:not(.rmhid){pointer-events:none}
+/* ===== 좋은 가족 찾아 주기 ===== */
+.ao2{background:#F2FBF5;border-color:#7CD7C2}.ao2 b{font-family:'Jua',sans-serif;font-size:17px;color:#2F6B57}.ao2 p{margin:6px 0;font-size:14px;line-height:1.55;color:#4A3B33}.ao2 small{color:#5E8C7C}
+.aopre:empty{display:none}
+.aochipsel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.aochipsel button{border:2px solid #E2D3C2;background:#fff;border-radius:99px;padding:6px 11px;font:700 13px sans-serif;color:#7A6658;cursor:pointer}
+.aochipsel button.on{background:#FFE3A3;border-color:#F0B85A;color:#4A3B33}
+.aocard{max-width:300px;margin:0 auto 12px;background:#FFFDF6;border:3px solid #4A3B33;border-radius:18px;padding:12px 14px 14px;text-align:center;box-shadow:4px 4px 0 #F0B85A}
+.aocardh{font:700 15px 'Jua',sans-serif;color:#E0607E;margin-bottom:4px}
+.aocard>b{display:block;font:700 20px 'Jua',sans-serif;color:#4A3B33}
+.aochips{display:flex;justify-content:center;gap:6px;min-height:24px;margin:6px 0}.aochips i{font-style:normal;background:#FFE9F0;color:#C0506E;border-radius:99px;padding:2px 9px;font:700 12.5px sans-serif}
+.aocard p{font-size:13px;line-height:1.5;color:#4A3B33;margin:6px 0}.aocard small{color:#2F6B57;font-size:12.5px}
+.aoapps{display:grid;gap:8px;margin:8px 0}
+.aoapp{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid #E2D3C2;border-radius:16px;padding:8px 10px;cursor:pointer;font:inherit;color:#4A3B33}
+.aoapp.on{border-color:#F0B85A;background:#FFF8E6}
+.aofimg{flex:none;width:44px}.aofimg svg{width:100%;height:auto;display:block}
+.aoapp b{display:block;font:700 15px 'Jua',sans-serif}.aoapp small{display:block;font-size:12.5px;color:#7A6658;line-height:1.45}
+.aomsg{border-radius:14px;padding:9px 12px;margin:6px 0 10px;background:#FFF1E6;font-size:13.5px;line-height:1.5;color:#4A3B33}.aomsg.ok{background:#E6F7EF}
+.aolet{background:#FFF0F5;border-color:#F3A6BE}
+.aoscene{position:relative;width:240px;max-width:70vw;aspect-ratio:4/3;margin:0 auto;border-radius:16px;overflow:hidden;border:2px solid #4A3B33}
+.aoroom{position:absolute;inset:0;background:linear-gradient(#FFF3E0 0 62%,#E3B98C 62%)}
+.aos-grandma .aoroom{background:linear-gradient(#EAF6E4 0 62%,#C9A27A 62%)}.aos-kids .aoroom{background:linear-gradient(#E6F0FF 0 62%,#D9A97A 62%)}.aos-nabi .aoroom{background:linear-gradient(#FBE8F2 0 62%,#CFA98A 62%)}
+.aofam{position:absolute;left:12%;bottom:6%;width:30%}.aofam svg{width:100%;height:auto;display:block}
+.aocat{position:absolute;left:52%;bottom:8%;width:22%}.aocat svg{width:100%;height:auto;display:block}
+.aocat.aonabi{left:74%;width:20%}.aocat.aonabi svg{transform:scaleX(-1)}
+.aoh{position:absolute;left:56%;top:16%;font-style:normal;font-size:20px;animation:rmup 2s ease-out infinite}.aoh.h2{left:68%;animation-delay:1s}
+.aotxt{font-size:14.5px;line-height:1.65;color:#4A3B33;background:#FFFDF6;border:2px dashed #E2C9A8;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}
+.aoalbum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.aopol{width:104px;background:#fff;border:2px solid #E2D3C2;border-radius:6px;padding:8px 6px 10px;box-shadow:2px 3px 0 rgba(74,59,51,.12);cursor:pointer;font:inherit;color:#4A3B33;display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(-1.5deg)}
+.aopol:nth-child(2n){transform:rotate(1.5deg)}.aopol b{font:700 14px 'Jua',sans-serif}.aopol small{font-size:11px;color:#7A6658;text-align:center}.aopol em{font-style:normal;font-size:10.5px;color:#B08A6A}
+</style><script>// ===== ADOPT-OUT: 2단계 '좋은 가족 찾아 주기' =====
+// 보호소 6마리가 모두 가족이 되면 새 고양이가 와요. 공부로 마음을 열어 준 뒤, 그 고양이에게 꼭 맞는 입양 가족을 찾아 보내요.
+const SH_CATS2=[
+ {i:156,n:'보리',b:'#D8B48A',d:'#9A6B3E',e:'g',p:'t',ear:'n',f:'',need:'company',fam:'remote',bad:['busy','nabi'],t:'편의점 앞에서 매일 밥을 얻어먹던 길고양이예요. 사람을 좋아해서 혼자 있으면 외로워해요.'},
+ {i:157,n:'하늘이',b:'#C9CED6',d:'#7D8593',e:'y',p:'s',ear:'n',f:'',need:'quiet',fam:'grandma',bad:['kids','move'],t:'나이가 많은 할머니 고양이예요. 시끄러운 소리를 싫어하고 하루 대부분을 창가에서 자요.'},
+ {i:158,n:'모모',b:'#F2C9A0',d:'#E08A3C',e:'g',p:'t',ear:'n',f:'',need:'active',fam:'kids',bad:['busy','grandma'],t:'호기심이 많아서 커튼을 타고 올라가요. 마음껏 뛰어놀 공간과 놀아 줄 사람이 필요해요.'},
+ {i:159,n:'단비',b:'#6B5A4E',d:'#3E322A',e:'y',p:'s',ear:'n',f:'',need:'steady',fam:'uncle',bad:['move','kids'],t:'한쪽 눈이 잘 안 보이지만 소리와 냄새로 길을 다 외워요. 가구 자리가 자주 바뀌지 않는 집이 좋아요.'},
+ {i:160,n:'쿠키',b:'#FFFFFF',d:'#C98A55',e:'g',p:'w',ear:'n',f:'',need:'friend',fam:'nabi',bad:['busy','grandma'],t:'아기 고양이 남매 중 막내예요. 다른 고양이와 함께 지내면 더 편안해해요.'},
+ {i:161,n:'라떼',b:'#E8D5BE',d:'#A07A58',e:'g',p:'d',ear:'n',f:'',need:'gentle',fam:'teacher',bad:['kids','move'],t:'사람 손을 무서워했지만, 천천히 기다려 주면 먼저 다가와요.'}];
+const AO_NEED={company:'사람이 오래 같이 있어 주는 집',quiet:'조용하고 차분한 집',active:'넓게 뛰어놀고 자주 놀아 주는 집',steady:'가구 자리와 생활이 자주 바뀌지 않는 집',friend:'다른 순한 고양이가 있는 집',gentle:'서두르지 않고 기다려 주는 집'};
+const AO_FAM=[
+ {k:'grandma',n:'마당 있는 할머니 댁',e:'👵',d:'조용한 단독주택에서 혼자 사세요. 하루 종일 집에 계시고, 손님이 거의 오지 않아요.',look:{skin:1,hair:'bun',hc:6,top:'tee',tc:3,pc:2,acc:'glasses',face:'smile',hold:'none'}},
+ {k:'remote',n:'집에서 일하는 부부',e:'💻',d:'두 사람 모두 집에서 일해서 하루 종일 고양이 곁에 있어요.',look:{skin:0,hair:'short',hc:0,top:'tee',tc:1,pc:0,acc:'none',face:'smile',hold:'none'}},
+ {k:'kids',n:'초등학생 남매네',e:'🧒',d:'넓은 거실에 캣타워가 있고, 남매가 매일 낚싯대로 놀아 줘요. 친구들이 자주 놀러 와서 시끌벅적하고 장난감이 바닥에 자주 흩어져 있어요.',look:{skin:2,hair:'pony',hc:1,top:'hoodie',tc:4,pc:1,acc:'none',face:'happy',hold:'none'}},
+ {k:'nabi',n:'고양이 나비와 사는 언니',e:'🐈',d:'순하고 나이 많은 고양이 \'나비\'가 함께 살아요. 언니는 낮에 회사에 가요.',look:{skin:0,hair:'long',hc:2,top:'dress',tc:5,pc:0,acc:'ribbon',face:'smile',hold:'none'}},
+ {k:'teacher',n:'은퇴한 선생님 부부',e:'📚',d:'겁 많은 고양이를 키워 본 적이 있어서, 고양이가 먼저 다가올 때까지 느긋하게 기다려 줘요.',look:{skin:1,hair:'side',hc:6,top:'suit',tc:2,pc:2,acc:'glasses',face:'smile',hold:'none'}},
+ {k:'uncle',n:'같은 집에 20년째 사는 아저씨',e:'🏠',d:'이사 계획이 없고, 가구 자리를 거의 바꾸지 않아요. 집이 늘 깔끔하게 정돈돼 있어요.',look:{skin:3,hair:'buzz',hc:0,top:'tee',tc:7,pc:1,acc:'none',face:'smile',hold:'none'}},
+ {k:'busy',n:'바쁜 회사원 삼촌',e:'💼',d:'고양이를 정말 좋아하지만, 아침 일찍 나가서 밤늦게 들어와요. 고양이가 혼자 있는 시간이 길어요.',look:{skin:1,hair:'short',hc:0,top:'suit',tc:7,pc:1,acc:'none',face:'smile',hold:'none'}},
+ {k:'move',n:'자주 이사하는 대학생 형',e:'🎒',d:'1년마다 다른 동네로 이사하고, 방 구조도 자주 바꿔요. 친구들이 자주 놀러 와요.',look:{skin:2,hair:'spiky',hc:0,top:'hoodie',tc:2,pc:1,acc:'none',face:'happy',hold:'none'}}];
+const AO_CHIPS=['애교쟁이','겁쟁이','장난꾸러기','잠꾸러기','먹보','수다쟁이','얌전이','호기심쟁이','무릎냥이','깔끔쟁이'];
+const AO_WHY={company:'혼자 있으면 외로워하니까, 하루 종일 곁에 있어 줄 수 있는 가족이 좋아요.',quiet:'시끄러운 소리를 싫어하는 나이 많은 고양이라, 조용한 집이 맞아요.',active:'에너지가 넘쳐서, 넓은 공간에서 매일 놀아 주는 가족이 맞아요.',steady:'눈이 잘 안 보여서 길을 외워 다녀요. 이사나 가구 바꾸기가 없는 집이 안전해요.',friend:'다른 고양이와 있을 때 편안해하니, 순한 고양이 친구가 있는 집이 좋아요. 언니가 회사에 가도 나비 언니가 곁에 있어요.',gentle:'사람 손을 무서워하니, 서두르지 않고 기다려 주는 가족이 좋아요.'};
+const AO_LETTER={
+ grandma:n=>`${rmJ(n,'은','는')} 요즘 마루 방석에서 낮잠을 자요. 마당에 참새가 오면 꼬리를 살랑살랑 흔들며 구경해요. 조용한 집이 마음에 드는지 골골 소리가 끊이지 않는단다. 좋은 인연을 이어 줘서 고마워요.`,
+ remote:n=>`${rmJ(n,'이','가')} 우리가 일할 때 책상 위에 올라와서 키보드 옆에 꼭 붙어 있어요. 회의 중에 화면에 나와서 모두가 웃었어요. 외롭지 않게 잘 지내고 있어요!`,
+ kids:n=>`${rmJ(n,'이','가')} 캣타워 꼭대기까지 한 번에 뛰어올라요! 학교 끝나고 낚싯대를 꺼내면 먼저 달려와요. 매일 같이 놀아서 우리도 ${n}도 행복해요.`,
+ teacher:n=>`${rmJ(n,'은','는')} 처음 일주일 동안 소파 밑에서 나오지 않았어요. 우리는 매일 옆에서 책만 읽으며 기다렸지요. 오늘 아침, ${rmJ(n,'이','가')} 처음으로 무릎에 올라와 잠들었어요. 기다린 보람이 있네요.`,
+ uncle:n=>`${rmJ(n,'은','는')} 벌써 집 안 길을 다 외웠어요. 밥그릇까지 한 번도 안 부딪히고 걸어가요. 가구는 앞으로도 그 자리에 둘게요. 걱정 말아요!`,
+ nabi:n=>`처음 며칠은 방을 따로 쓰며 냄새부터 익혔어요. 지금은 ${rmJ(n,'이','가')} 나비 언니 옆에 붙어서 같이 그루밍을 해요. 둘이 꼭 진짜 자매 같아요.`};
+let AO_STEP=null;
+function aoBase(i){return SH_CATS2.find(c=>c.i===i)}
+const _aoShBase0=shBase;shBase=function(i){return _aoShBase0(i)||aoBase(i)};
+function aoS(){const H=shS();H.sent=H.sent||{};return H}
+function aoStage2(){const H=shS();return SH_CATS.every(c=>H.adopted[c.i])}
+function aoFam(k){return AO_FAM.find(f=>f.k===k)}
+function aoBest(c){return aoFam(c.fam)}
+function aoApplicants(c){const all=[c.fam,...c.bad].map(aoFam);const r=c.i%3;return all.slice(r).concat(all.slice(0,r))}
+function aoReadyLetters(){const H=aoS();const t=today();return Object.entries(H.sent).filter(([i,s])=>t>s.d&&!s.read).map(([i])=>+i)}
+function aoLetterHTML(){const ls=aoReadyLetters();if(!ls.length)return '';const b=shBreed(ls[0]);const s=aoS().sent[ls[0]];const F=aoFam(s.fam);
+  return `<div class="shev aolet"><span class="shevi">💌</span><span><b>${esc(b.n)}</b>의 새 가족(${esc(F.n)})에게서 편지가 왔어요!</span><button class="cambig" data-aoletter="${ls[0]}">편지 읽기</button></div>`}
+function aoLetterScene(b,F){const fam=jsSvg(F.look,0,'wave');return `<div class="aoscene aos-${F.k}"><div class="aoroom"></div><div class="aofam">${fam}</div><div class="aocat">${rmCat(b)}</div>${F.k==='nabi'?`<div class="aocat aonabi">${rmCat({b:'#F5EFE6',d:'#9A9488',e:'y',p:'k',ear:'n',f:''})}</div>`:''}<i class="aoh">💗</i><i class="aoh h2">💗</i></div>`}
+function aoOpenLetter(i){const H=aoS();const s=H.sent[i];if(!s)return;const b=shBreed(i);const F=aoFam(s.fam);s.read=1;save();
+  ask(aoLetterScene(b,F),`💌 ${esc(F.n)}에서 온 편지`,`<p class="aotxt">${esc(AO_LETTER[F.k](b.n))}</p><small>${esc(b.n)}의 졸업 앨범에 저장했어요.</small>`,[],'닫기');setTimeout(()=>{if(VIEW==='room')render()},50)}
+function aoCardHTML(b,chips){return `<div class="aocard"><div class="aocardh">🏡 가족을 찾아요</div>${shFace(b,84)}<b>${esc(b.n)}</b><div class="aochips">${chips.map(c=>`<i>#${esc(c)}</i>`).join('')}</div><p>${esc(b.t)}</p><small>💡 ${esc(AO_NEED[b.need])}이 좋아요</small></div>`}
+function aoBuilderHTML(){const H=aoS();const c=H.cur;const b=Object.assign({},shBreed(c.i),{need:aoBase(c.i).need});AO_STEP=AO_STEP||{step:1,chips:[],pick:null,msg:''};const S2=AO_STEP;
+  if(S2.step===1)return `<div class="shcard sharp"><h3 class="shh">💌 ${esc(b.n)}의 입양 홍보 카드 만들기 <small>1/2</small></h3><p class="rmhint">${esc(b.n)}와 지낸 며칠을 떠올리며 성격을 2개 골라 주세요. 카드를 본 가족들이 입양 신청을 보내요.</p>
+    <div class="aochipsel">${AO_CHIPS.map(t=>`<button class="${S2.chips.includes(t)?'on':''}" data-aochip="${t}">#${t}</button>`).join('')}</div>${aoCardHTML(b,S2.chips)}
+    <div class="cambtns"><button class="cambig" data-aonext ${S2.chips.length===2?'':'disabled'}>입양 신청 받기 →</button><button class="cambtn" data-aoback>나중에 할게요</button></div></div>`;
+  const apps=aoApplicants(b);
+  return `<div class="shcard sharp"><h3 class="shh">💌 입양 신청이 왔어요 <small>2/2</small></h3><p class="rmhint">세 가족 모두 좋은 분들이에요. 그중에서 <b>${esc(b.n)}</b>에게 가장 잘 맞는 가족을 골라 주세요. 힌트: ${esc(b.n)}에게는 <b>${esc(AO_NEED[b.need])}</b>이 필요해요.</p>
+    <div class="aoapps">${apps.map(F=>`<button class="aoapp ${S2.pick===F.k?'on':''}" data-aopick="${F.k}"><span class="aofimg">${jsSvg(F.look,0,'stand')}</span><span><b>${F.e} ${esc(F.n)}</b><small>${esc(F.d)}</small></span></button>`).join('')}</div>
+    ${S2.msg?`<div class="aomsg ${S2.ok?'ok':''}">${S2.msg}</div>`:''}
+    <div class="cambtns">${S2.ok?`<button class="cambig" data-aosend>🏡 ${esc(aoFam(S2.pick).n)}에 보내기</button>`:''}<button class="cambtn" data-aoprev>← 카드 다시 보기</button></div></div>`}
+function aoStage2HTML(){const H=aoS();const c=H.cur;const R=rmS();const nS=Object.keys(H.sent).length;
+  const list=SH_CATS2.map(b0=>{const s=H.sent[b0.i];const b=shBreed(b0.i);const now=c&&c.i===b0.i;const F=s&&aoFam(s.fam);
+    return `<div class="shit ${s?'done':''} ${now?'now':''}">${shFace(b,54)}<b>${esc(b.n)}</b><small>${s?`💌 ${esc(F.n)}에서 새 삶을 시작했어요`:esc(b0.t)}</small>${s?(s.read?`<button class="rmbtn" data-aoreread="${b0.i}">편지 다시 보기</button>`:'<em>편지를 기다려요</em>'):now?'<em>임시보호 중</em>':c?'<em class="off">다음 차례</em>':`<button class="rmbtn" data-shfoster="${b0.i}">임시보호 하기</button>`}</div>`}).join('');
+  return `<div class="shcard ao2"><b>🌱 2단계: 좋은 가족 찾아 주기</b><p>보호소 고양이 6마리가 모두 ${esc(R.name||'나')}네 가족이 됐어요! 이번에 오는 고양이들은 우리 집에 데려오는 게 아니라, 돌보면서 <b>꼭 맞는 입양 가족</b>을 찾아 줘요. 한 집이 모든 동물을 데려올 수는 없지만, 좋은 가족과 이어 주는 것도 큰 도움이에요.</p><small>보낸 다음 날 새 가족에게서 편지가 와요 · ${nS}/${SH_CATS2.length}마리 졸업</small></div>
+   <h3 class="shh">🌱 새로 온 보호소 고양이들 <small>${nS===SH_CATS2.length?'모두 좋은 가족을 찾았어요! 정말 고마워요 💗':'한 번에 한 마리씩 임시보호해요'}</small></h3><div class="shlist">${list}</div>`}
+function aoAlbumHTML(){const H=aoS();const done=Object.entries(H.sent).filter(([i,s])=>s.read);if(!done.length)return '';
+  return `<h3 class="shh">📸 졸업 앨범</h3><div class="aoalbum">${done.map(([i,s])=>{const b=shBreed(+i);const F=aoFam(s.fam);return `<button class="aopol" data-aoreread="${i}">${shFace(b,56)}<b>${esc(b.n)}</b><small>${F.e} ${esc(F.n)}</small><em>${esc(s.ds||'')}</em></button>`}).join('')}</div>`}
+const _aoShTab0=shTabHTML;
+shTabHTML=function(){const H=aoS();const c=H.cur;const out=c&&aoBase(c.i);if(out&&AO_STEP&&shReady(c))return aoBuilderHTML();let s=_aoShTab0.apply(this,arguments);if(SH_ADOPT)return s;
+  if(out){s=s.replace('data-shadopt>🏡 입양하기','data-aostart>💌 좋은 가족 찾아 주기').replace('되면 입양할 수 있어요.','되면 꼭 맞는 입양 가족을 찾아 줄 수 있어요.')}
+  if(aoStage2())s=s.replace('<h3 class="shh">🐾 보호소의 고양이들','<div class="aopre">'+aoLetterHTML()+'</div>'+aoStage2HTML()+'<h3 class="shh">🏡 가족이 된 보호소 고양이들');
+  return s+aoAlbumHTML()};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-aostart],[data-aochip],[data-aonext],[data-aoback],[data-aoprev],[data-aopick],[data-aosend],[data-aoletter],[data-aoreread]');if(!t)return;e.preventDefault();e.stopPropagation();const H=aoS();
+  if(t.dataset.aoletter){aoOpenLetter(+t.dataset.aoletter);return}
+  if(t.dataset.aoreread){const i=+t.dataset.aoreread;const s=H.sent[i];if(s){s.read=0;aoOpenLetter(i)}return}
+  if(t.dataset.aostart!=null){AO_STEP={step:1,chips:[],pick:null,msg:''};return rmRender()}
+  if(t.dataset.aoback!=null){AO_STEP=null;return rmRender()}
+  if(!AO_STEP)return;
+  if(t.dataset.aochip){const k=t.dataset.aochip;const a=AO_STEP.chips;if(a.includes(k))a.splice(a.indexOf(k),1);else{if(a.length>=2)a.shift();a.push(k)}return rmRender()}
+  if(t.dataset.aonext!=null){if(AO_STEP.chips.length===2){AO_STEP.step=2;rmRender()}return}
+  if(t.dataset.aoprev!=null){AO_STEP.step=1;AO_STEP.msg='';AO_STEP.ok=false;AO_STEP.pick=null;return rmRender()}
+  if(t.dataset.aopick){const c=H.cur;const b=shBreed(c.i);const base=aoBase(c.i);const F=aoFam(t.dataset.aopick);AO_STEP.pick=F.k;const ok=aoBest(base)===F;AO_STEP.ok=ok;
+    AO_STEP.msg=ok?`✅ 딱 맞는 가족이에요! ${AO_WHY[base.need]}`:`🤔 좋은 분들이지만 ${esc(b.n)}에게는 조금 힘들 수 있어요. ${esc(b.n)}에게 필요한 건 <b>${esc(AO_NEED[base.need])}</b>이에요. 가족 소개를 다시 읽고 골라 볼까요?`;return rmRender()}
+  if(t.dataset.aosend!=null){const c=H.cur;if(!c||!AO_STEP.ok)return;const b=shBreed(c.i);const F=aoFam(AO_STEP.pick);H.sent[c.i]={fam:F.k,d:today(),ds:new Date().toLocaleDateString('ko-KR'),chips:AO_STEP.chips.slice()};
+    try{if(H.follow===c.i)H.follow=null;if(H.ev&&H.ev.i===c.i)H.ev=null;shLog(`🏡 ${b.n} → ${F.n}로 입양`)}catch(x){}
+    H.cur=null;AO_STEP=null;save();ask(shFace(b,96),`${esc(b.n)}, 잘 가! 🏡`,`${esc(F.n)}에서 새 삶을 시작해요. 내일 새 가족에게서 편지가 올 거예요.<br><small>지금까지 ${Object.keys(H.sent).length}마리에게 좋은 가족을 찾아 줬어요.</small>`,[],'닫기');rmRender();return}},true);
+
+// ===== HOUSE: 우리 집 전체 보기 (여러 층 방 + 가운데 계단 + 다락방) =====
+// 방들을 2개씩 한 층에 놓고, 가운데 계단으로 이어요. 고양이는 계단을 오르내리며 방을 옮겨 다니고 가구 뒤에 숨어요.
+const HG={L:4,CW:38,SW:16,CH:28.5,SL:2.2,ROOF:27,GR:13};
+const HS_HIDE=['box','plant','sofa','shelf','tower','bed','desk','bathtub','washer','basket'];
+const HS_ATTIC=[['box',31,0],['basket',69,1]]; // 다락방 상자·바구니 (숨는 곳)
+let HS={T:null,seek:null,g:null};
+function hsOn(){const R=rmS();if(R.hsView==null)R.hsView=true;return !!R.hsView&&RM_TAB==='room'&&!RM_NEW}
+function hsGeo(){const R=rmS();const n=R.rooms.length;const N=Math.max(1,Math.ceil(n/2));const P=HG.CH+HG.SL;const T=HG.ROOF+N*P+HG.GR;
+  const cells=[];for(let k=0;k<N*2;k++){const f=Math.floor(k/2),side=k%2;const x0=side?HG.L+HG.CW+HG.SW:HG.L;const y0=HG.ROOF+(N-1-f)*P+HG.SL;cells.push({k,f,side,x0,y0,w:HG.CW,h:HG.CH,r:R.rooms[k]||null})}
+  return HS.g={N,P,T,cells,yb:f=>HG.ROOF+(N-1-f)*P+HG.SL+HG.CH}}
+const hsPct=(g,y)=>(y/g.T*100);
+// 계단: f층 바닥에서 f+1층 바닥으로. 짝수 층은 왼쪽→오른쪽으로 올라가요
+function hsStairStart(g,f){return {x:f%2?HG.L+HG.CW+HG.SW-1.6:HG.L+HG.CW+1.6,y:g.yb(f)}}
+function hsStairEnd(g,f){return {x:f%2?HG.L+HG.CW+1.6:HG.L+HG.CW+HG.SW-1.6,y:g.yb(f+1)}}
+function hsItemGeo(c,it){const I=RM_ITEMS[it.k];if(!I)return null;const x=c.x0+it.x/100*c.w,y=c.y0+it.y/100*c.h,w=I.w/100*c.w;
+  const z=I.z===-1?Math.round(c.y0*4)+2:I.p==='wall'?Math.round(c.y0*4)+1:Math.round(y*4);return {I,x,y,w,z}}
+function hsSvg(g){const {N,T}=g;const W=100,R0=HG.ROOF,OL='#4A3B34';const top=HG.ROOF,bot=g.yb(0);
+  let s=`<svg class="hssvg" viewBox="0 0 100 ${T}" preserveAspectRatio="none" aria-hidden="true">`;
+  // 잔디와 길
+  s+=`<rect x="-2" y="${bot+HG.SL}" width="104" height="${HG.GR+2}" fill="#A9DE8E"/><path d="M-2 ${bot+HG.SL} H102" stroke="${OL}" stroke-width=".5"/>`;
+  s+=`<path d="M44 ${bot+HG.SL} L41 ${T} H59 L56 ${bot+HG.SL}Z" fill="#F3DDB8" stroke="${OL}" stroke-width=".35"/>`;
+  [[8,3],[16,7],[84,4],[92,8],[24,9],[76,10]].forEach(([x,dy])=>{s+=`<g transform="translate(${x} ${bot+HG.SL+dy})"><circle r="1.1" fill="${['#FF9AB3','#FFD166','#B8A2F0'][x%3]}"/><circle r=".45" fill="#fff"/></g>`});
+  // 지붕(다락방 단면)
+  s+=`<path d="M1 ${R0} L50 2 L99 ${R0}Z" fill="#FFF0DE" stroke="${OL}" stroke-width=".7" stroke-linejoin="round"/>`;
+  s+=`<path d="M-1.5 ${R0+.8} L50 .2 L101.5 ${R0+.8}" fill="none" stroke="#F39A86" stroke-width="3.2" stroke-linejoin="round"/><path d="M-1.5 ${R0+.8} L50 .2 L101.5 ${R0+.8}" fill="none" stroke="${OL}" stroke-width=".5" stroke-linejoin="round" transform="translate(0 1.7)"/>`;
+  s+=`<path d="M20 ${R0-1} L50 7 L80 ${R0-1}" fill="none" stroke="#E9D2B8" stroke-width=".6" stroke-dasharray="1.4 1.4"/>`;
+  s+=`<circle cx="50" cy="${R0*0.5}" r="4.6" fill="#BDE7FF" stroke="${OL}" stroke-width=".6"/><path d="M45.4 ${R0*0.5} H54.6 M50 ${R0*0.5-4.6} V${R0*0.5+4.6}" stroke="#fff" stroke-width=".8"/><path d="M51.6 ${R0*0.5-2.2} l.5 1 1.1.1 -.8.7 .3 1.1 -1.1-.6 -1 .6 .2-1.1 -.8-.7 1.1-.1Z" fill="#FFE07A"/>`;
+  s+=`<rect x="72" y="3" width="7" height="${R0*0.42}" fill="#E7A27E" stroke="${OL}" stroke-width=".6"/><rect x="71" y="2" width="9" height="2.4" rx=".6" fill="#C98463" stroke="${OL}" stroke-width=".5"/>`;
+  s+=`<path d="M50 .6 V-4" stroke="${OL}" stroke-width=".5"/>`;
+  // 벽 틀과 층 바닥
+  s+=`<rect x="${HG.L-1.4}" y="${top}" width="${W-2*HG.L+2.8}" height="${bot-top+HG.SL}" fill="none" stroke="${OL}" stroke-width=".7"/>`;
+  for(let f=0;f<=N;f++){const y=f===N?top:g.yb(f);s+=`<rect x="${HG.L-1.4}" y="${y}" width="${W-2*HG.L+2.8}" height="${HG.SL}" fill="#D69A62" stroke="${OL}" stroke-width=".4"/>`}
+  // 계단 칸 벽(연한 줄무늬)
+  s+=`<rect x="${HG.L+HG.CW}" y="${top+HG.SL}" width="${HG.SW}" height="${bot-top-HG.SL}" fill="#FFE9D2"/>`;
+  for(let f=0;f<N;f++){const y=g.yb(f)-HG.CH;s+=`<path d="M${HG.L+HG.CW} ${y} V${g.yb(f)} M${HG.L+HG.CW+HG.SW} ${y} V${g.yb(f)}" stroke="${OL}" stroke-width=".5"/>`}
+  // 계단(지그재그)
+  for(let f=0;f<N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);const n=7;let p=`M${a.x} ${a.y}`;for(let k=1;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;const yp=a.y+(b.y-a.y)*(k-1)/n;p+=` V${y} H${x}`}
+    s+=`<path d="${p} V${a.y}Z" fill="#E9B98B" stroke="${OL}" stroke-width=".45" stroke-linejoin="round"/>`;
+    s+=`<path d="M${a.x} ${a.y-7} L${b.x} ${b.y-7}" stroke="#B9774A" stroke-width=".7" stroke-linecap="round"/>`}
+  // 꼭대기 층에서 다락방으로 가는 사다리
+  {const x=HG.L+HG.CW+HG.SW/2,y1=g.yb(N-1),y0=top;s+=`<path d="M${x-2.4} ${y1} V${y0-1} M${x+2.4} ${y1} V${y0-1}" stroke="#B9774A" stroke-width=".7"/>`;for(let y=y1-3;y>y0;y-=3.2)s+=`<path d="M${x-2.4} ${y} H${x+2.4}" stroke="#B9774A" stroke-width=".6"/>`;
+    s+=`<rect x="${x-3.6}" y="${y0}" width="7.2" height="${HG.SL}" fill="#FFE9D2" stroke="${OL}" stroke-width=".3"/>`}
+  // 1층 현관(계단 칸 아래)
+  return s+'</svg>'}
+function hsCellHTML(g,c){const R=rmS();const r=c.r;const st=`left:${c.x0}%;top:${hsPct(g,c.y0)}%;width:${c.w}%;height:${hsPct(g,c.h)}%`;
+  if(!r)return R.rooms.length<RM_MAXROOM?`<button class="hscell hsadd" style="${st}" data-rmnew><b>＋</b><span>방 만들기</span></button>`:`<div class="hscell hsempty" style="${st}"></div>`;
+  const all=rmAll();const n=all.filter(i=>rmHomeOf(i)===r.id).length;
+  return `<div class="hscell" style="${st}" data-hsroom="${r.id}"><div class="hswall" style="background:${RM_WALL[r.wall].css}"></div><div class="hsfloor" style="background:${RM_FLOOR[r.floor].css}"></div></div><span class="hslab" style="left:${c.x0+1.2}%;top:${hsPct(g,c.y0+1.2)}%">${RM_RT[r.t].e} ${esc(r.name)}${n?` · ${n}`:''}</span>`}
+function hsAtticItems(){return HS_ATTIC.map(([k,x,f])=>{const I=RM_ITEMS[k];if(!I)return null;const w=12;return {k,I,x,y:HG.ROOF,w,f,z:Math.round(HG.ROOF*4)}}).filter(Boolean)}
+function hsItemsHTML(g){let s=hsAtticItems().map(q=>`<div class="hsi" style="left:${q.x}%;top:${hsPct(g,q.y)}%;width:${q.w}%;z-index:${q.z};transform:translate(-50%,-100%) scaleX(${q.f?-1:1})"><svg viewBox="0 0 60 60" width="100%">${q.I.s}</svg></div>`).join('');g.cells.forEach(c=>{if(!c.r)return;c.r.items.forEach(it=>{const q=hsItemGeo(c,it);if(!q)return;
+  s+=`<div class="hsi" data-hsroom="${c.r.id}" style="left:${q.x}%;top:${hsPct(g,q.y)}%;width:${q.w}%;z-index:${q.z};transform:translate(-50%,-100%) scaleX(${it.f?-1:1})"><svg viewBox="0 0 60 60" width="100%">${q.I.s}</svg></div>`})});return s}
+function hsSceneHTML(){const g=hsGeo();const R=rmS();const cats=rmAll().slice(0,30);
+  const catH=cats.map((i,n)=>{const b=BRX[i];if(!b)return '';const ci=Math.max(0,R.rooms.findIndex(r=>r.id===rmHomeOf(i)));const c=g.cells[ci];const x=c.x0+c.w*(.15+((i*37+n*23)%70)/100),y=c.y0+c.h*(.88+((i*13+n*7)%9)/100);
+    return `<div class="hsc rmc" data-rmc="${i}" data-hscell="${ci}" style="left:${x}%;top:${hsPct(g,y)}%;z-index:${Math.round(y*4)+1}">${rmCat(b)}</div>`}).join('');
+  return `<div class="hshouse" id="hsscene" style="aspect-ratio:100/${g.T.toFixed(2)}"><div class="hssky"></div><i class="hssmoke"></i><i class="hssmoke s2"></i>${g.cells.map(c=>hsCellHTML(g,c)).join('')}${hsSvg(g)}${hsItemsHTML(g)}${catH}${!cats.length?'<div class="rmempty">아직 함께 사는 고양이가 없어요.<br>문제 세트를 풀고 숨은 고양이를 찾아 보세요!</div>':''}</div>`}
+function hsToggleHTML(on){return `<div class="hstog"><button class="${on?'on':''}" data-hsv="1">🏠 우리 집 전체</button><button class="${on?'':'on'}" data-hsv="0">🚪 방 하나씩</button></div>`}
+function hsBodyHTML(){const R=rmS();const n=rmAll().length;let ev='';try{ev=shEvHTML()}catch(e){}let lt='';try{lt=aoLetterHTML()}catch(e){}
+  return `${hsToggleHTML(true)}${lt}${ev}${hsSceneHTML()}
+  <div class="rmbar">${n?`<button class="rmbtn" data-hsseek>🔍 집 전체 숨바꼭질</button>`:''}${R.rooms.length<RM_MAXROOM?`<button class="rmbtn" data-rmnew>＋ 방 만들기</button>`:''}</div>
+  <p class="rmhint">🐾 고양이들이 가운데 계단을 오르내리며 방을 옮겨 다니고, 가구 뒤나 다락방에 숨기도 해요. 방을 누르면 그 방에 들어가 꾸미고, 안아 주고, 셀카를 찍을 수 있어요.</p>`}
+// ---------- 움직임 ----------
+function hsCellOf(el){return HS.g&&HS.g.cells[+el.dataset.hscell]}
+function hsSpots(c){if(!c||!c.r)return [];const o=[];const ar=4/3;c.r.items.forEach(it=>{const I=RM_ITEMS[it.k];if(!I)return;(RM_SPOTS[it.k]||[]).forEach(sp=>{const fx=it.f?(60-sp[0])/60:sp[0]/60;const cx=it.x+(fx-.5)*I.w,cy=it.y-(1-sp[1]/60)*I.w*ar;const q=hsItemGeo(c,it);
+  o.push({x:c.x0+cx/100*c.w,y:c.y0+cy/100*c.h,z:q.z+sp[3],pose:sp[2]})})});return o}
+function hsHides(c){if(!c||!c.r)return [];const ar=4/3;return c.r.items.filter(it=>{const I=RM_ITEMS[it.k];return I&&I.p!=='wall'&&HS_HIDE.includes(it.k)}).map(it=>{const I=RM_ITEMS[it.k];const q=hsItemGeo(c,it);
+  const peek=it.k==='box'?.18:.12;return {x:q.x+(Math.random()-.5)*q.w*.35,y:c.y0+(it.y-I.w*ar*peek)/100*c.h,z:q.z-1}})}
+function hsPlace(el,p,dur){const g=HS.g;el.style.transition=dur?`left ${dur}s linear, top ${dur}s linear`:'none';el.style.left=p.x+'%';el.style.top=hsPct(g,p.y)+'%';if(p.z!=null)el.style.zIndex=p.z}
+function hsGo(el,pts,then){const g=HS.g;let k=0;el.classList.add('rmwalk');rmSetPose(el,'sit');clearTimeout(el._t);
+  const step=()=>{if(!el.isConnected)return;if(k>=pts.length){el.classList.remove('rmwalk');then&&then();return}const p=pts[k++];const x0=parseFloat(el.style.left),y0=parseFloat(el.style.top)/100*g.T;
+    const d=Math.hypot(p.x-x0,p.y-y0);const dur=Math.max(.35,d*.11);el.classList.toggle('rmflip',p.x<x0);hsPlace(el,{x:p.x,y:p.y,z:p.z!=null?p.z:Math.round(p.y*4)+1},dur);el._t=setTimeout(step,dur*1000+40)};step()}
+function hsFloorPt(c){return {x:c.x0+c.w*(.1+Math.random()*.8),y:c.y0+c.h*(.86+Math.random()*.11)}}
+function hsRoute(el,to){const g=HS.g;const fr=hsCellOf(el);const pts=[];const fa=fr?fr.f:0,fb=to.f;
+  if(fa<fb){for(let f=fa;f<fb;f++){pts.push(hsStairStart(g,f));pts.push(hsStairEnd(g,f))}}
+  else if(fa>fb){for(let f=fa-1;f>=fb;f--){pts.push(hsStairEnd(g,f));pts.push(hsStairStart(g,f))}}
+  else if(fr&&fr.side!==to.side){pts.push({x:HG.L+HG.CW+HG.SW/2,y:g.yb(fa)-.6})}
+  return pts}
+function hsAttic(el){const g=HS.g;const top=g.cells.reduce((m,c)=>c.f>m.f?c:m,g.cells[0]);const pts=hsRoute(el,top);const x=HG.L+HG.CW+HG.SW/2;
+  pts.push({x,y:g.yb(top.f)-.4});pts.push({x,y:HG.ROOF});const ax=34+Math.random()*32;pts.push({x:ax,y:HG.ROOF,z:5});
+  hsGo(el,pts,()=>{el.dataset.hscell='attic';rmSetPose(el,Math.random()<.6?'sleep':'lie')})}
+function hsShy(el){const i=+el.dataset.rmc;if(i<150)return false;let st=2;try{st=shStage(i)}catch(e){}if(st>=2)return false;const c=hsCellOf(el)||HS.g.cells[0];
+  if(!el._shy){el._shy=1;const h=hsHides(c);const p=h[0]||{x:c.x0+2.5,y:c.y0+c.h*.98,z:Math.round(c.y0*4)+3};if(st===1&&!h.length){p.x=c.x0+c.w*.08}hsPlace(el,p,0);rmSetPose(el,'sit');el.classList.add('shshy')}return true}
+function hsStart(){clearInterval(HS.T);const sc=document.getElementById('hsscene');if(!sc)return;hsGeo();sc.querySelectorAll('.hsc').forEach(hsShy);
+  HS.T=setInterval(()=>{const sc=document.getElementById('hsscene');if(!sc||VIEW!=='room'||!hsOn()){clearInterval(HS.T);return}if(HS.seek)return;const g=HS.g;
+    sc.querySelectorAll('.hsc').forEach(el=>{if(hsShy(el)||el.classList.contains('rmwalk'))return;if(Math.random()<(el._pose==='sleep'?.75:.45))return;el.classList.remove('hshide');
+      const r=Math.random();const real=g.cells.filter(c=>c.r);const cur=hsCellOf(el);
+      if(cur==null||el.dataset.hscell==='attic'){if(r<.5)return;const to=real[Math.floor(Math.random()*real.length)];const x=HG.L+HG.CW+HG.SW/2;const topF=Math.max(...real.map(c=>c.f));
+        const pts=[{x:x,y:HG.ROOF},{x,y:g.yb(topF)-.4}];const tmp={dataset:{hscell:String(g.cells.findIndex(c=>c.f===topF))}};pts.push(...hsRoute(tmp,to));const p=hsFloorPt(to);pts.push(p);
+        hsGo(el,pts,()=>{el.dataset.hscell=to.k;rmSetPose(el,'sit')});return}
+      if(r<.16&&real.length>1){const others=real.filter(c=>c!==cur);const to=others[Math.floor(Math.random()*others.length)];const pts=hsRoute(el,to);pts.push(hsFloorPt(to));hsGo(el,pts,()=>{el.dataset.hscell=to.k;rmSetPose(el,'sit')});return}
+      if(r<.21){hsAttic(el);return}
+      if(r<.45){const s=hsSpots(cur);if(s.length){const p=s[Math.floor(Math.random()*s.length)];hsGo(el,[p],()=>rmSetPose(el,p.pose));return}}
+      if(r<.58){const h=hsHides(cur);if(h.length){const p=h[Math.floor(Math.random()*h.length)];hsGo(el,[p],()=>{el.classList.add('hshide');rmSetPose(el,'sit')});return}}
+      if(r<.68){rmSetPose(el,'sleep');return}if(r<.75){rmSetPose(el,'lie');return}
+      hsGo(el,[hsFloorPt(cur)],()=>rmSetPose(el,Math.random()<.3?'stretch':'sit'))})},2600)}
+// ---------- 집 전체 숨바꼭질 ----------
+function hsSeek(){const sc=document.getElementById('hsscene');if(!sc)return;const cats=[...sc.querySelectorAll('.hsc')];if(!cats.length)return;const g=HS.g;
+  let pool=[];g.cells.forEach(c=>pool.push(...hsHides(c)));hsAtticItems().forEach(q=>pool.push({x:q.x+(Math.random()-.5)*q.w*.3,y:HG.ROOF-q.w*(q.k==='box'?.18:.12),z:q.z-1,attic:1}));
+  for(let f=0;f<g.N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);pool.push({x:a.x+(b.x-a.x)*.15,y:a.y,z:0})}pool=pool.sort(()=>Math.random()-.5);
+  HS.seek={n:cats.length,f:0};sc.classList.add('rmseeking');const cover=document.createElement('div');cover.className='rmcover';cover.innerHTML='<b>🙈 눈 감아요!</b><span>하나, 둘, 셋…</span>';sc.appendChild(cover);
+  cats.forEach(el=>{clearTimeout(el._t);el.classList.remove('rmwalk','hshide','shshy')});
+  setTimeout(()=>{cats.forEach((el,i)=>{const p=pool[i%pool.length];const q=i<pool.length?p:{x:p.x+((i/pool.length)|0)*3,y:p.y,z:p.z};hsPlace(el,q,0);rmSetPose(el,'sit');el.classList.add('rmhid');if(p.attic)el.classList.add('hsatt')});
+    cover.innerHTML=`<b>🔍 집 안에 숨은 고양이 ${cats.length}마리를 찾아 보세요!</b><span>가구 뒤, 욕조 안, 다락방까지 살펴봐요</span>`;hsBadge();setTimeout(()=>cover.classList.add('rmfade'),1700);setTimeout(()=>cover.remove(),2400)},1500)}
+function hsBadge(){const sc=document.getElementById('hsscene');if(!sc||!HS.seek)return;let b=sc.querySelector('.rmsbadge');if(!b){b=document.createElement('div');b.className='rmsbadge';sc.appendChild(b)}b.textContent=`🔍 ${HS.seek.f} / ${HS.seek.n}`}
+function hsFound(el){if(!el.classList.contains('rmhid'))return;el.classList.remove('rmhid');HS.seek.f++;const h=document.createElement('i');h.className='rmheart';h.textContent='💗';el.appendChild(h);
+  el.classList.add('rmfoundpop');setTimeout(()=>el.classList.add('gone'),700);
+  if(HS.seek.f>=HS.seek.n){const R=rmS(),d=today();let msg=`🎉 ${HS.seek.n}마리를 모두 찾았어요!`;if(R.seekDay!==d){R.seekDay=d;if(rmEarn(1))msg+=' 오늘의 숨바꼭질 보너스 ⭐1'}
+    HS.seek=null;toast(msg);setTimeout(()=>{if(VIEW==='room')render()},1800)}else hsBadge()}
+// ---------- 이벤트 ----------
+window.addEventListener('click',e=>{const sc=e.target.closest('#hsscene');if(!sc||!HS.seek)return;e.preventDefault();e.stopImmediatePropagation();
+  const hit=[...sc.querySelectorAll('.hsc.rmhid')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8});if(hit)hsFound(hit)},true);
+window.addEventListener('click',e=>{const t=e.target.closest('[data-hsv],[data-hsseek],#hsscene .hscell[data-hsroom],#hsscene .hsi[data-hsroom],#hsscene .hsc.shshy');if(!t)return;
+  if(t.dataset.hsv!=null){e.preventDefault();e.stopImmediatePropagation();const R=rmS();R.hsView=t.dataset.hsv==='1';save();RM_NEW=false;render();return}
+  if(t.dataset.hsseek!=null){e.preventDefault();e.stopImmediatePropagation();hsSeek();return}
+  if(t.classList.contains('hsc')){e.preventDefault();e.stopImmediatePropagation();const i=+t.dataset.rmc;const b=BRX[i];const H=(()=>{try{return shS()}catch(x){return {adopted:{}}}})();
+    const bub=document.createElement('i');bub.className='jsbub shbub';bub.textContent=H.adopted[i]?'요즘 조금 서먹해…':'…(아직 무서워요)';t.appendChild(bub);setTimeout(()=>bub.remove(),2000);toast(`${rmJ(b.n,'은','는')} 아직 낯설어해요. 공부하면 마음이 열려요`);return}
+  e.preventDefault();e.stopImmediatePropagation();const R=rmS();R.cur=+t.dataset.hsroom;R.hsView=false;save();render()},true);
+// ---------- 기존 화면에 붙이기 ----------
+const _hsRoomHTML0=roomHTML;
+roomHTML=function(){let s=_hsRoomHTML0.apply(this,arguments);try{if(RM_TAB!=='room'||RM_NEW)return s;const i=s.indexOf('<div class="rmrooms">');if(i<0)return s;
+  if(hsOn()){const j=s.lastIndexOf('</section>');return s.slice(0,i)+hsBodyHTML()+s.slice(j)}
+  let lt='';try{lt=aoLetterHTML()}catch(e){}return s.slice(0,i)+hsToggleHTML(false)+lt+s.slice(i)}catch(e){console.warn('house',e);return s}};
+const _hsWander0=rmWander;
+rmWander=function(){if(hsOn()&&document.getElementById('hsscene')){clearInterval(RM_T);hsStart();return}clearInterval(HS.T);return _hsWander0.apply(this,arguments)};
+
+try{if(typeof VIEW!=='undefined'&&VIEW==='room')render()}catch(e){}
+</script><!-- HOUSE:END --></body></html>
