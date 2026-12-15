@@ -54,3 +54,22 @@
 .aoalbum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .aopol{width:104px;background:#fff;border:2px solid #E2D3C2;border-radius:6px;padding:8px 6px 10px;box-shadow:2px 3px 0 rgba(74,59,51,.12);cursor:pointer;font:inherit;color:#4A3B33;display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(-1.5deg)}
 .aopol:nth-child(2n){transform:rotate(1.5deg)}.aopol b{font:700 14px 'Jua',sans-serif}.aopol small{font-size:11px;color:#7A6658;text-align:center}.aopol em{font-style:normal;font-size:10.5px;color:#B08A6A}
+/* ===== 하우스 2: 마당·다락방, 방 크게 보기, 열리는 가구, 집사 작은 말풍선, 품종 몸짓 ===== */
+.hsyard{position:absolute;left:0;right:0;bottom:0;z-index:0;cursor:pointer;background:radial-gradient(circle at 30% 40%,#8CD38C 2px,transparent 3px) 0 0/14px 12px,#A9DE8E}
+.hsattic{position:absolute;left:0;right:0;top:0;z-index:0;cursor:pointer;clip-path:polygon(1% 100%,50% 7%,99% 100%)}
+.hslab.yard,.hslab.attic{background:rgba(255,255,255,.92)}
+.hsback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.hsback button{border:2px solid #4A3B33;background:#fff;border-radius:99px;padding:7px 14px;font:700 14px 'Jua',sans-serif;color:#4A3B33;cursor:pointer;box-shadow:0 2px 0 #4A3B33}
+.hsback b{font:700 17px 'Jua',sans-serif;color:#4A3B33}.hsback span{font-size:13px;color:#8A7466}
+.rmscene.hszoomin{animation:hszoom .38s cubic-bezier(.2,.9,.3,1.2)}@keyframes hszoom{from{transform:scale(.45);opacity:.3}to{transform:none;opacity:1}}
+.hsroof{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to bottom right,#C98463 0 calc(50% - 2px),#4A3B34 calc(50% - 2px) 50%,transparent 50%) left top/34% 70% no-repeat,linear-gradient(to bottom left,#C98463 0 calc(50% - 2px),#4A3B34 calc(50% - 2px) 50%,transparent 50%) right top/34% 70% no-repeat}
+.rmc.rminside,.hsc.rminside{visibility:hidden;pointer-events:none}
+.rmi.rmopen,.hsi.rmopen{animation:rmpop .25s ease-out}
+.rmi[data-k],.hsi[data-k]{cursor:pointer}
+.jsbub.jsmini{min-width:0;width:auto;padding:1px 5px;border-width:1.5px;border-radius:99px;font-size:12px;line-height:1.3;bottom:96%;white-space:nowrap}
+.rmc svg .rmtail{transform-box:fill-box;transform-origin:0% 100%}
+.rmc svg.ct-act .rmtail{animation:cttail 1.3s ease-in-out infinite alternate}.rmc svg.ct-mid .rmtail{animation:cttail 2.6s ease-in-out infinite alternate}.rmc svg.ct-calm .rmtail{animation:cttail 4.5s ease-in-out infinite alternate}
+@keyframes cttail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.rmc.rmwalk svg.ct-act{animation-duration:.24s}
+.cttrait{display:block;margin-top:6px;font-size:12.5px;color:#2F6B57;background:#F2FBF5;border-radius:10px;padding:5px 9px}
+.cttrait{display:flex;align-items:center;gap:8px;text-align:left;margin:6px 0}.ctbody{flex:none;width:44px;font-style:normal}.ctbody svg{width:100%;height:auto;display:block;overflow:visible}

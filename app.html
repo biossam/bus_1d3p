@@ -3282,7 +3282,7 @@ const RM_RT={room:{n:'방',e:'🛏',d:'포근한 기본 방',wall:'cream',floor:
  utility:{n:'다용도실',e:'🧺',d:'세탁기 위는 따뜻해요',wall:'sky',floor:'stone',it:[['washer',24,82],['basket',58,90],['box',82,92]]},
  living:{n:'거실',e:'🛋',d:'다 같이 뒹구는 넓은 방',wall:'mint',floor:'wood',it:[['window',70,34],['sofa',36,84],['rug',62,96]]},
  balcony:{n:'베란다',e:'🌿',d:'햇볕 쬐며 낮잠 자는 곳',wall:'sky',floor:'grass',it:[['window',50,36],['plant',14,84],['plant',86,86],['cushion',50,92]]}};
-const RM_MAXROOM=8;
+const RM_MAXROOM=10;
 function rmJ(w,a,b){const c=w.charCodeAt(w.length-1)-0xAC00;const bat=c>=0&&c<11172?c%28:0;if(a==='으로')return w+(bat&&bat!==8?'으로':'로');return w+(bat?a:b)}
 function rmCur(R){return R.rooms.find(r=>r.id===R.cur)||R.rooms[0]}
 function rmMig(R){if(!R.rooms){R.rooms=[{id:1,t:'room',name:'내 방',wall:R.wall||'cream',floor:R.floor||'wood',items:R.items||[]}];R.cur=1;R.rid=2;R.home=R.home||{};delete R.wall;delete R.floor;delete R.items}
@@ -3309,14 +3309,14 @@ function roomHTML(){const R=rmS();const days=Object.keys(S.days||{}).filter(k=>S
   let body='';
   const cur=rmCur(R);const all=rmAll();
   const roomsBar=`<div class="rmrooms">${R.rooms.map(r=>`<button class="rmroom ${r.id===R.cur&&!RM_NEW?'on':''}" data-rmroom="${r.id}">${RM_RT[r.t].e} ${esc(r.name)} <small>${all.filter(i=>rmHomeOf(i)===r.id).length}</small></button>`).join('')}${R.rooms.length<RM_MAXROOM?`<button class="rmroom add ${RM_NEW?'on':''}" data-rmnew>＋ 방 만들기</button>`:''}</div>`;
-  const cost=R.rooms.length<2?0:3;
+  const cost=R.rooms.filter(r=>r.t!=='yard'&&r.t!=='attic').length<2?0:3;
   if(RM_NEW&&RM_TAB!=='shop'){
     body=`${roomsBar}<div class="rmcoin">새 방 만들기 <b>${cost?'⭐ '+cost:'첫 방은 무료!'}</b><span>방 종류를 고르면 기본 가구가 함께 들어와요. 내 포인트 ⭐ ${R.coins||0}</span></div><div class="rmgrid rmtypes">${Object.entries(RM_RT).map(([k,T])=>`<button class="rmshop" data-rmmk="${k}"><i class="rmemo">${T.e}</i><span>${T.n}</span><em>${T.d}</em></button>`).join('')}</div>`;
   }else if(RM_TAB==='room'){
     const sel=RM_EDIT&&RM_SEL!=null?R.items.find(x=>x.id===RM_SEL):null;
     const inv=Object.keys(RM_ITEMS).filter(k=>R.own.includes(k));
     body=`${roomsBar}${roomSceneHTML()}
-    <div class="rmbar">${RM_EDIT?`<button class="rmbtn on" data-rm="edit">✔ 다 꾸몄어요</button>${sel?`<button class="rmbtn" data-rm="flip">↔ 뒤집기</button><button class="rmbtn" data-rm="del">↩ 넣기</button>`:'<span class="rmhint">가구를 끌어서 옮기고, 눌러서 고르세요</span>'}<input class="rmrname" data-rmrname maxlength="10" value="${esc(cur.name)}" placeholder="방 이름">${R.rooms.length>1?'<button class="rmbtn" data-rmdelroom>🗑 이 방 없애기</button>':''}`:`<button class="rmbtn" data-rm="edit">🛠 방 꾸미기</button><button class="rmbtn" data-rmtab="cats">🐱 식구 고르기</button>${rmAll().length?'<button class="rmbtn cam" data-rmcam>📸 셀카</button>':''}<button class="rmbtn party" data-rmparty>👫 친구랑 놀기</button>${rmLive().length?'<button class="rmbtn seek" data-rmseek>🙈 숨바꼭질</button>':''}${Object.entries(RM_SNACK).filter(([k])=>(R.snack||{})[k]>0).map(([k,o])=>`<button class="rmbtn snack" data-rmsnack="${k}">${o.e} ${o.n} ${o.g==='toy'?'놀아 주기':'주기'} ×${R.snack[k]}</button>`).join('')||'<span class="rmhint">상점에서 간식과 놀잇감을 살 수 있어요</span>'}`}</div>
+    <div class="rmbar">${RM_EDIT?`<button class="rmbtn on" data-rm="edit">✔ 다 꾸몄어요</button>${sel?`<button class="rmbtn" data-rm="flip">↔ 뒤집기</button><button class="rmbtn" data-rm="del">↩ 넣기</button>`:'<span class="rmhint">가구를 끌어서 옮기고, 눌러서 고르세요</span>'}<input class="rmrname" data-rmrname maxlength="10" value="${esc(cur.name)}" placeholder="방 이름">${R.rooms.filter(r=>r.t!=='yard'&&r.t!=='attic').length>1?'<button class="rmbtn" data-rmdelroom>🗑 이 방 없애기</button>':''}`:`<button class="rmbtn" data-rm="edit">🛠 방 꾸미기</button><button class="rmbtn" data-rmtab="cats">🐱 식구 고르기</button>${rmAll().length?'<button class="rmbtn cam" data-rmcam>📸 셀카</button>':''}<button class="rmbtn party" data-rmparty>👫 친구랑 놀기</button>${rmLive().length?'<button class="rmbtn seek" data-rmseek>🙈 숨바꼭질</button>':''}${Object.entries(RM_SNACK).filter(([k])=>(R.snack||{})[k]>0).map(([k,o])=>`<button class="rmbtn snack" data-rmsnack="${k}">${o.e} ${o.n} ${o.g==='toy'?'놀아 주기':'주기'} ×${R.snack[k]}</button>`).join('')||'<span class="rmhint">상점에서 간식과 놀잇감을 살 수 있어요</span>'}`}</div>
     ${RM_EDIT?`<div class="rminv"><b>가진 가구 놓기</b>${inv.map(k=>`<button class="rminvb" data-rmadd="${k}"><svg viewBox="0 0 60 60" width="34" height="34">${RM_ITEMS[k].s}</svg><span>${RM_ITEMS[k].n}</span></button>`).join('')}</div>`:''}`;
   }else if(RM_TAB==='shop'){
     const card=(kind,k,o)=>{const own=R.own.includes(k);const on=(kind==='wall'&&R.wall===k)||(kind==='floor'&&R.floor===k);
@@ -3325,8 +3325,8 @@ function roomHTML(){const R=rmS();const days=Object.keys(S.days||{}).filter(k=>S
     body=`${roomsBar}<p class="rmhint" style="margin:0 0 6px">벽지·바닥·가구는 <b>${esc(cur.name)}</b>에 적용돼요</p><div class="rmcoin">내 포인트 <b>⭐ ${R.coins||0}</b><span>문제 세트 1개를 끝까지 풀면 ⭐1, 오늘의 15분을 끝내면 ⭐2, 7일 연속이면 ⭐5</span></div>
     ${[['food','🍽 간식'],['toy','🧶 놀잇감']].map(([g,gt])=>`<h4 class="rmh">${gt} <small>(1번 쓰면 없어져요)</small></h4><div class="rmgrid">${Object.entries(RM_SNACK).filter(([k,o])=>o.g===g).map(([k,o])=>`<button class="rmshop" data-rmbuy="snack:${k}"><i class="rmemo">${o.e}</i><span>${o.n}</span><em>⭐ ${o.c}</em>${(R.snack||{})[k]?`<small class="rmhave">${R.snack[k]}개 있음</small>`:''}</button>`).join('')}</div>`).join('')}
     <h4 class="rmh">가구</h4><div class="rmgrid">${Object.entries(RM_ITEMS).map(([k,o])=>card('item',k,o)).join('')}</div>
-    <h4 class="rmh">벽지</h4><div class="rmgrid">${Object.entries(RM_WALL).map(([k,o])=>card('wall',k,o)).join('')}</div>
-    <h4 class="rmh">바닥</h4><div class="rmgrid">${Object.entries(RM_FLOOR).map(([k,o])=>card('floor',k,o)).join('')}</div>`;
+    <h4 class="rmh">벽지</h4><div class="rmgrid">${Object.entries(RM_WALL).filter(([k,o])=>o.c<9).map(([k,o])=>card('wall',k,o)).join('')}</div>
+    <h4 class="rmh">바닥</h4><div class="rmgrid">${Object.entries(RM_FLOOR).filter(([k,o])=>o.c<9).map(([k,o])=>card('floor',k,o)).join('')}</div>`;
   }else if(RM_TAB==='me'){body=jsTabHTML()}else if(RM_TAB==='shel'){body=shTabHTML()}else{
     const first=R.rooms[0].id;body=`${roomsBar}<p class="rmhint" style="margin:0 0 8px"><b>${RM_RT[cur.t].e} ${esc(cur.name)}</b>에서 살 고양이를 눌러서 골라요. (한 방에 최대 16마리${R.cur===first?'':' · 다시 누르면 '+esc(rmJ(R.rooms[0].name,'으로'))+' 돌아가요'})</p><div class="rmgrid">${all.map(i=>{const b=BRX[i];const h=rmHomeOf(i);const here=h===R.cur;const hr=R.rooms.find(r=>r.id===h);return `<button class="rmshop ${here?'own on':''}" data-rmhome="${i}">${catImg(b)?`<img src="${catImg(b)}" alt="" class="rmph" onerror="this.remove()">`:`<svg viewBox="0 -2 40 36" width="46" height="42">${bFace(b)}</svg>`}<span>${esc(b.n)}</span><em>${here?'✓ 이 방':RM_RT[hr.t].e+' '+esc(hr.name)}</em></button>`}).join('')||'<p class="rmhint">아직 없어요. 문제 세트를 풀고 숨은 고양이를 찾아 보세요!</p>'}</div><button class="rmbtn" style="margin-top:10px" data-act="dexopen2">📖 고양이 도감 보기</button>`;
   }
@@ -3356,7 +3356,7 @@ document.addEventListener('click',e=>{if(RM_SEEK&&e.target.closest('#rmscene')){
   if(t.dataset.rmseek!=null){rmSeek();return}
   if(t.dataset.rmroom){R.cur=+t.dataset.rmroom;RM_NEW=false;RM_EDIT=false;RM_SEL=null;RM_SEEK=null;if(RM_TAB==='shop')RM_TAB='room';save();return rmRender()}
   if(t.dataset.rmnew!=null){RM_NEW=!RM_NEW;RM_EDIT=false;if(RM_TAB==='shop')RM_TAB='room';return rmRender()}
-  if(t.dataset.rmmk){const cost=R.rooms.length<2?0:3;if(R.rooms.length>=RM_MAXROOM)return;if((R.coins||0)<cost){toast(`포인트가 ${cost-(R.coins||0)} 더 필요해요 ⭐`);return}R.coins-=cost;const r=rmMkRoom(t.dataset.rmmk);RM_NEW=false;RM_TAB='cats';toast(`${RM_RT[r.t].e} ${rmJ(r.name,'을','를')} 만들었어요! 이 방에서 살 고양이를 골라 주세요`);return rmRender()}
+  if(t.dataset.rmmk){const cost=R.rooms.filter(r=>r.t!=='yard'&&r.t!=='attic').length<2?0:3;if(R.rooms.length>=RM_MAXROOM)return;if((R.coins||0)<cost){toast(`포인트가 ${cost-(R.coins||0)} 더 필요해요 ⭐`);return}R.coins-=cost;const r=rmMkRoom(t.dataset.rmmk);RM_NEW=false;RM_TAB='cats';toast(`${RM_RT[r.t].e} ${rmJ(r.name,'을','를')} 만들었어요! 고양이들이 곧 놀러 갈 거예요`);return rmRender()}
   if(t.dataset.rmhome){const i=+t.dataset.rmhome,first=R.rooms[0].id;const here=rmHomeOf(i)===R.cur;
     if(here){if(R.cur===first){toast(`다른 방을 골라서 데려가 보세요. 갈 곳 없는 고양이는 ${R.rooms[0].name}에서 살아요`);return}delete R.home[i];toast(`${rmJ(BRX[i].n,'이','가')} ${rmJ(R.rooms[0].name,'으로')} 돌아갔어요`)}
     else{if(rmAll().filter(x=>rmHomeOf(x)===R.cur).length>=16){toast('이 방은 꽉 찼어요 (최대 16마리)');return}if(R.cur===first)delete R.home[i];else R.home[i]=R.cur;toast(`${rmJ(BRX[i].n,'이','가')} ${rmJ(rmCur(R).name,'으로')} 이사 왔어요 🐾`)}
@@ -3372,7 +3372,7 @@ document.addEventListener('click',e=>{if(RM_SEEK&&e.target.closest('#rmscene')){
     if(!R.own.includes(k)){if((R.coins||0)<o.c){toast(`포인트가 ${o.c-(R.coins||0)} 더 필요해요 ⭐`);return}R.coins-=o.c;R.own.push(k);toast(`${o.n}을(를) 샀어요!`)}
     if(kind==='wall')R.wall=k;else if(kind==='floor')R.floor=k;else{RM_TAB='room';RM_EDIT=true;const id=R.nid++;R.items.push({id,k,x:50,y:o.p==='wall'?40:84,f:0});RM_SEL=id}
     save();return rmRender()}
-  if(t.dataset.rmc!=null){if(RM_EDIT)return;if(RM_SEEK&&t.classList.contains('rmc')){rmFound(t);return}const b=BRX[+t.dataset.rmc];if(!b)return;const lv=(R.love&&R.love[b.i])||0;ask(catBig(b),esc(b.n),esc(b.t)+`<br><b>💗 친밀도 ${lv}</b>`+catCredit(b),[],'닫기');return}
+  if(t.dataset.rmc!=null){if(RM_EDIT)return;if(RM_SEEK&&t.classList.contains('rmc')){rmFound(t);return}const b=BRX[+t.dataset.rmc];if(!b)return;const lv=(R.love&&R.love[b.i])||0;ask(catBig(b),esc(b.n),esc(b.t)+(typeof catTraitText==='function'?`<span class="cttrait"><i class="ctbody">${rmCat(b)}</i>${catTraitText(b)||'보통 몸집의 고양이'}</span>`:'')+`<b>💗 친밀도 ${lv}</b>`+catCredit(b),[],'닫기');return}
   if(t.dataset.rmsnack){const k=t.dataset.rmsnack,o=RM_SNACK[k];R.snack=R.snack||{};if(!(R.snack[k]>0))return;R.snack[k]--;R.love=R.love||{};const live=rmLive();live.forEach(i=>R.love[i]=(R.love[i]||0)+o.love);save();(o.g==='toy'?rmPlay:rmFeed)(o.e);return}
 },true);
 document.addEventListener('input',e=>{const t=e.target;if(t.matches('[data-rmname]')){rmS().name=t.value.slice(0,12);save();const h=document.querySelector('.mhtitle');if(h)h.textContent=(t.value||'나')+'의 '+rmCur(rmS()).name}else if(t.matches('[data-rmrname]')){rmCur(rmS()).name=t.value.slice(0,10)||'방';save();const h=document.querySelector('.mhtitle');if(h)h.textContent=(rmS().name||'나')+'의 '+rmCur(rmS()).name}else if(t.matches('[data-rmmsg]')){rmS().msg=t.value.slice(0,60);save()}});
@@ -3421,7 +3421,7 @@ function rmWander(){clearInterval(RM_T);const used={};try{shPlaceAll()}catch(e){
       else{const x=6+Math.random()*86,y=64+Math.random()*31;rmMove(el,x,y,Math.round(y)+1,'sit')}})},3000)}
 function rmSeek(){const sc=document.getElementById('rmscene');if(!sc)return;const cats=[...sc.querySelectorAll('.rmc')];if(!cats.length)return;
   const R=rmS();const hides=[];R.items.forEach(it=>{const I=RM_ITEMS[it.k];if(I.p==='wall')return;
-    if(['box','plant','sofa','shelf','lamp','tower','bed','fish','desk','bathtub','washer','basket'].includes(it.k)){const sc2=document.getElementById('rmscene');const ar=sc2.clientWidth/sc2.clientHeight;
+    if(['box','plant','sofa','shelf','lamp','tower','bed','fish','desk','bathtub','washer','basket','tower2','tower3','tower4','tunnel','fireplace','piano','drawer','bigplant','tree','bench','oldchair','flowerbed'].includes(it.k)){const sc2=document.getElementById('rmscene');const ar=sc2.clientWidth/sc2.clientHeight;
       const peekY=it.k==='box'?it.y-I.w*ar*.18:it.k==='window'?it.y-I.w*ar*.02:it.y-I.w*ar*.12;hides.push({x:it.x+(Math.random()-.5)*I.w*.4,y:peekY,z:(I.p==='wall'?1:Math.round(it.y)-1),k:it.k})}});
   const edges=[{x:3,y:82,z:3},{x:97,y:90,z:3},{x:50,y:108,z:3},{x:3,y:99,z:3},{x:97,y:72,z:3}];
   RM_SEEK={n:cats.length,f:0};sc.classList.add('rmseeking');
@@ -3728,7 +3728,7 @@ const SH_STEP={
   shot:['💉 예방주사 맞기','따끔! 잘 참았어요','shot','예방접종은 무서운 전염병을 막아 줘요. 아기 고양이는 몇 번에 나눠 맞아요.'],
   med:['💊 약 받아 오기','하루 두 번, 밥 먹고 먹여요','med','사람 약은 고양이에게 위험할 수 있어요. 꼭 수의사 선생님이 주신 약만 먹여요.'],
   chip:['🏷️ 동물등록 하기','등록 번호가 생겼어요','shot','고양이도 동물등록을 할 수 있어요. 잃어버렸을 때 집을 찾는 데 도움이 돼요.'],
-  treat:['🍗 칭찬 간식 주기','냠냠! 오늘 정말 용감했어요','treat','무서운 일을 잘 참으면 칭찬과 간식으로 마음을 달래 줘요.'],
+  treat:['🐟 칭찬 간식 주기','냠냠! 오늘 정말 용감했어요','treat','무서운 일을 잘 참으면 칭찬과 간식으로 마음을 달래 줘요.'],
   brush:['🪮 빗질하기','슥슥, 기분 좋아서 눈을 감아요','brush','빗질을 자주 해 주면 털 뭉치(헤어볼)를 덜 토해요. 그래도 자주 토하면 병원에 가요.'],
   untangle:['✂️ 엉킨 털 다듬기','살살… 하나도 안 아파요','trim','엉킨 털은 억지로 당기지 말고 살살 풀거나 조심해서 다듬어요.'],
   nail:['✂️ 발톱 끝만 깎기','딸깍! 이제 조용히 걸어요','trim','발톱 안쪽 분홍색 부분에는 혈관이 있어요. 하얀 끝만 살짝 잘라요.'],
@@ -3842,7 +3842,7 @@ function shTripStep(){const T=SH_TRIP;if(!T||T._busy)return;const k=T.steps[T.n]
   if(fx==='look'){shFx('🔦','look',1800);cat.classList.add('fx-glow')}
   if(fx==='shot'){shFx(k==='chip'?'🏷️':'💉','poke',1400);setTimeout(()=>cat.classList.add('fx-shake'),300);if(k==='chip')shH().chip[T.i]=1}
   if(fx==='med'){shFx('💊','up',1800)}
-  if(fx==='treat'){shFx('🍗','drop',1600);setTimeout(()=>{cat.classList.add('fx-hop');shFx('💗','up',1600)},500)}
+  if(fx==='treat'){shFx('🐟','drop',1600);setTimeout(()=>{cat.classList.add('fx-hop');shFx('💗','up',1600)},500)}
   if(fx==='brush'){shFx('🪮','brush',1800);shFx('✨','spark',1800)}
   if(fx==='trim'){shFx('✂️','snip',1600)}
   if(fx==='bath'){cat.classList.add('fx-wet');for(let n=0;n<8;n++)setTimeout(()=>shFx('🫧','bub',1800),n*140)}
@@ -5166,8 +5166,8 @@ function qrSVG(text,px){const q=new QRLIB.QRCode(-1,QRLIB.EC.M);q.addData(text);
 
 // ===== PARTY: 친구랑 놀기 (QR 초대 · 실시간) =====
 const PT_URL=(()=>{try{const o=localStorage.getItem('ptURL');if(o)return o}catch(e){}return /^(localhost|127\.)/.test(location.hostname)?'http://localhost:8790':'https://bus-cat-party.onrender.com'})();
-const PT_SAYS=['👋 안녕!','😻 귀여워!','🎾 같이 놀자!','🍡 간식 줄게!','🙏 고마워!','🤣 ㅋㅋㅋ','💗 최고야!','👋 또 놀자!'];
-const PT_TOYS=['🪶','🔴','🫧','🐭','⚽','🦋'],PT_SNACKS=['🍡','🥫','🍗','🥛'];
+const PT_SAYS=['👋 안녕!','😻 귀여워!','🎾 같이 놀자!','🐟 간식 줄게!','🙏 고마워!','🤣 ㅋㅋㅋ','💗 최고야!','👋 또 놀자!'];
+const PT_TOYS=['🪶','🔴','🫧','🐭','⚽','🦋'],PT_SNACKS=['🐟','🥫','🐔','🥛'];
 let PT=null;
 const PT_COL=['#FF7563','#5B8DEF','#1FA88A','#B36AE2','#F2A516','#E2568F','#3FA9D8','#8A6A4F'];
 function ptDefNick(){const R=rmS();if(R.ptNick)return R.ptNick;if(R.name)return R.name.slice(0,8);const a=['치즈','까망','하양','삼색','고등어','노랑','줄무늬','솜뭉치'],b=['냥','야옹','꾹꾹','냥냥'];return a[Math.floor(Math.random()*a.length)]+b[Math.floor(Math.random()*b.length)]+(10+Math.floor(Math.random()*90))}
@@ -5413,7 +5413,156 @@ async function hardRefresh(){try{if(window.caches){for(const k of await caches.k
 .aoalbum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .aopol{width:104px;background:#fff;border:2px solid #E2D3C2;border-radius:6px;padding:8px 6px 10px;box-shadow:2px 3px 0 rgba(74,59,51,.12);cursor:pointer;font:inherit;color:#4A3B33;display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(-1.5deg)}
 .aopol:nth-child(2n){transform:rotate(1.5deg)}.aopol b{font:700 14px 'Jua',sans-serif}.aopol small{font-size:11px;color:#7A6658;text-align:center}.aopol em{font-style:normal;font-size:10.5px;color:#B08A6A}
-</style><script>// ===== ADOPT-OUT: 2단계 '좋은 가족 찾아 주기' =====
+/* ===== 하우스 2: 마당·다락방, 방 크게 보기, 열리는 가구, 집사 작은 말풍선, 품종 몸짓 ===== */
+.hsyard{position:absolute;left:0;right:0;bottom:0;z-index:0;cursor:pointer;background:radial-gradient(circle at 30% 40%,#8CD38C 2px,transparent 3px) 0 0/14px 12px,#A9DE8E}
+.hsattic{position:absolute;left:0;right:0;top:0;z-index:0;cursor:pointer;clip-path:polygon(1% 100%,50% 7%,99% 100%)}
+.hslab.yard,.hslab.attic{background:rgba(255,255,255,.92)}
+.hsback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.hsback button{border:2px solid #4A3B33;background:#fff;border-radius:99px;padding:7px 14px;font:700 14px 'Jua',sans-serif;color:#4A3B33;cursor:pointer;box-shadow:0 2px 0 #4A3B33}
+.hsback b{font:700 17px 'Jua',sans-serif;color:#4A3B33}.hsback span{font-size:13px;color:#8A7466}
+.rmscene.hszoomin{animation:hszoom .38s cubic-bezier(.2,.9,.3,1.2)}@keyframes hszoom{from{transform:scale(.45);opacity:.3}to{transform:none;opacity:1}}
+.hsroof{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to bottom right,#C98463 0 calc(50% - 2px),#4A3B34 calc(50% - 2px) 50%,transparent 50%) left top/34% 70% no-repeat,linear-gradient(to bottom left,#C98463 0 calc(50% - 2px),#4A3B34 calc(50% - 2px) 50%,transparent 50%) right top/34% 70% no-repeat}
+.rmc.rminside,.hsc.rminside{visibility:hidden;pointer-events:none}
+.rmi.rmopen,.hsi.rmopen{animation:rmpop .25s ease-out}
+.rmi[data-k],.hsi[data-k]{cursor:pointer}
+.jsbub.jsmini{min-width:0;width:auto;padding:1px 5px;border-width:1.5px;border-radius:99px;font-size:12px;line-height:1.3;bottom:96%;white-space:nowrap}
+.rmc svg .rmtail{transform-box:fill-box;transform-origin:0% 100%}
+.rmc svg.ct-act .rmtail{animation:cttail 1.3s ease-in-out infinite alternate}.rmc svg.ct-mid .rmtail{animation:cttail 2.6s ease-in-out infinite alternate}.rmc svg.ct-calm .rmtail{animation:cttail 4.5s ease-in-out infinite alternate}
+@keyframes cttail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.rmc.rmwalk svg.ct-act{animation-duration:.24s}
+.cttrait{display:block;margin-top:6px;font-size:12.5px;color:#2F6B57;background:#F2FBF5;border-radius:10px;padding:5px 9px}
+.cttrait{display:flex;align-items:center;gap:8px;text-align:left;margin:6px 0}.ctbody{flex:none;width:44px;font-style:normal}.ctbody svg{width:100%;height:auto;display:block;overflow:visible}
+</style><script>// ===== DECOR: 가구·벽지·바닥 늘리기, 열리는 가구(옷장 등), 마당·다락방 방 종류, 고양이에게 맞는 간식 =====
+(function(){const O=RM_OL;const st=(w)=>`stroke="${O}" stroke-width="${w||2}"`;
+const add={
+ // --- 캣타워 여러 가지 ---
+ tower2:{n:'해먹 캣타워',c:3,p:'floor',w:22,s:`<rect x="8" y="52" width="44" height="6" rx="3" fill="#7CC6B5" ${st(1.8)}/><rect x="13" y="12" width="6" height="41" fill="#EADBC0" ${st(1.6)}/><rect x="41" y="20" width="6" height="33" fill="#EADBC0" ${st(1.6)}/><path d="M14 18c2 0 3 1 3 3M14 28c2 0 3 1 3 3M14 38c2 0 3 1 3 3M42 30c2 0 3 1 3 3M42 40c2 0 3 1 3 3" stroke="#C9AE86" stroke-width="1.2" fill="none"/><path d="M19 30c6 10 16 10 22 0" fill="#FFD3E1" ${st(1.8)}/><rect x="6" y="7" width="20" height="6" rx="3" fill="#FFB8C6" ${st(1.8)}/><rect x="36" y="15" width="18" height="6" rx="3" fill="#FFB8C6" ${st(1.8)}/>`},
+ tower3:{n:'선인장 캣타워',c:3,p:'floor',w:18,s:`<ellipse cx="30" cy="55" rx="20" ry="4" fill="#E8BE86" ${st(1.8)}/><rect x="24" y="12" width="12" height="42" rx="6" fill="#8FD694" ${st(1.8)}/><path d="M24 34h-8a4 4 0 0 1-4-4v-8" fill="none" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/><path d="M24 34h-8a4 4 0 0 1-4-4v-8" fill="none" stroke="#8FD694" stroke-width="4" stroke-linecap="round"/><path d="M36 26h8a4 4 0 0 0 4-4v-6" fill="none" stroke="${O}" stroke-width="6.4" stroke-linecap="round"/><path d="M36 26h8a4 4 0 0 0 4-4v-6" fill="none" stroke="#8FD694" stroke-width="4" stroke-linecap="round"/><path d="M28 18v30M32 18v30" stroke="#6FBF7A" stroke-width="1"/><ellipse cx="30" cy="11" rx="10" ry="4" fill="#FFB8C6" ${st(1.6)}/><circle cx="30" cy="8" r="2.4" fill="#FF7563"/>`},
+ tower4:{n:'집 모양 캣타워',c:3,p:'floor',w:24,s:`<rect x="6" y="52" width="48" height="6" rx="3" fill="#C98A55" ${st(1.8)}/><rect x="27" y="8" width="6" height="45" fill="#EADBC0" ${st(1.6)}/><rect x="9" y="28" width="22" height="18" rx="2" fill="#FFE2B8" ${st(1.8)}/><path d="M7 29l13-10 13 10" fill="#F59C8B" ${st(1.8)} stroke-linejoin="round"/><circle cx="20" cy="38" r="5" fill="#5E4636"/><ellipse cx="42" cy="22" rx="12" ry="4" fill="#B39DDB" ${st(1.8)}/><path d="M30 22h4" stroke="${O}" stroke-width="1.6"/><ellipse cx="22" cy="8" rx="10" ry="3.6" fill="#7CD7C2" ${st(1.6)}/>`},
+ catstep:{n:'벽 계단 선반',c:2,p:'wall',w:28,s:`<rect x="2" y="42" width="18" height="5" rx="2" fill="#E8BE86" ${st(1.6)}/><rect x="21" y="28" width="18" height="5" rx="2" fill="#E8BE86" ${st(1.6)}/><rect x="40" y="14" width="18" height="5" rx="2" fill="#E8BE86" ${st(1.6)}/><path d="M6 47v4M16 47v4M25 33v4M35 33v4M44 19v4M54 19v4" stroke="${O}" stroke-width="1.6"/>`},
+ scratcher:{n:'스크래처 기둥',c:1,p:'floor',w:12,s:`<ellipse cx="30" cy="54" rx="18" ry="4" fill="#B39DDB" ${st(1.8)}/><rect x="24" y="14" width="12" height="40" fill="#E8D5B5" ${st(1.8)}/><path d="M24 20h12M24 26h12M24 32h12M24 38h12M24 44h12" stroke="#C9AE86" stroke-width="1.4"/><ellipse cx="30" cy="13" rx="11" ry="3.4" fill="#B39DDB" ${st(1.6)}/><path d="M38 14v10" stroke="${O}" stroke-width="1.2"/><circle cx="38" cy="26" r="2.6" fill="#FFD66B" ${st(1)}/>`},
+ tunnel:{n:'고양이 터널',c:2,p:'floor',w:24,s:`<path d="M6 54V40a14 14 0 0 1 14-14h20a14 14 0 0 1 14 14v14z" fill="#8FB0F5" ${st(2)}/><path d="M16 30v24M26 26v28M36 26v28M46 30v24" stroke="#6E92DF" stroke-width="1.4"/><ellipse cx="12" cy="44" rx="6" ry="10" fill="#3E4A6B" ${st(1.8)}/>`},
+ fireplace:{n:'벽난로',c:3,p:'floor',w:26,s:`<rect x="6" y="14" width="48" height="42" rx="2" fill="#E9A98A" ${st(2)}/><path d="M6 24h48M6 34h48M6 44h48M18 14v10M38 14v10M28 24v10M14 34v10M42 34v10M28 44v12" stroke="#F7E3D6" stroke-width="1.2"/><rect x="2" y="10" width="56" height="6" rx="2" fill="#C98463" ${st(1.8)}/><path d="M18 56V40a12 12 0 0 1 24 0v16z" fill="#4A3B34"/><path d="M30 54c-6 0-8-5-5-9 0 3 2 3 2 3 0-4 2-7 4-9 0 4 6 6 5 11-1 3-3 4-6 4z" fill="#FFB347"/><path d="M30 54c-2 0-3-2-2-4 1 1 2 1 2 1 0-2 1-3 2-4 1 3 2 4 1 6-1 1-2 1-3 1z" fill="#FFE07A"/>`},
+ piano:{n:'피아노',c:3,p:'floor',w:26,s:`<rect x="6" y="10" width="48" height="30" rx="3" fill="#3E3A4A" ${st(2)}/><rect x="4" y="36" width="52" height="8" fill="#4E4A5A" ${st(1.8)}/><rect x="8" y="37" width="44" height="5" fill="#fff"/><path d="M12 37v3M16 37v3M22 37v3M26 37v3M30 37v3M36 37v3M40 37v3M46 37v3" stroke="#3E3A4A" stroke-width="2"/><path d="M10 44v12M50 44v12" stroke="${O}" stroke-width="3"/><path d="M24 18h12v10H24z" fill="#FFF6E6" ${st(1.2)}/><path d="M27 21v5M31 21v5" stroke="${O}" stroke-width="1"/>`},
+ wardrobe:{n:'옷장',c:3,p:'floor',w:22,box:1,s:`<rect x="9" y="5" width="42" height="50" rx="3" fill="#F2D3A9" ${st(2.2)}/><path d="M30 6v48" stroke="${O}" stroke-width="1.8"/><rect x="12.5" y="9" width="14" height="42" rx="2" fill="#F8E3C4" ${st(1.3)}/><rect x="33.5" y="9" width="14" height="42" rx="2" fill="#F8E3C4" ${st(1.3)}/><circle cx="27" cy="30" r="1.6" fill="${O}"/><circle cx="33" cy="30" r="1.6" fill="${O}"/><path d="M6 5h48" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M13 55v3M47 55v3" stroke="${O}" stroke-width="2.6"/>`,
+   so:`<path d="M9 5 2 9v46l7-1z" fill="#F8E3C4" ${st(1.6)}/><path d="M51 5l7 4v46l-7-1z" fill="#F8E3C4" ${st(1.6)}/><rect x="9" y="5" width="42" height="50" rx="3" fill="#F2D3A9" ${st(2.2)}/><rect x="12" y="8" width="36" height="44" fill="#5E4636"/><path d="M13 13h34" stroke="#C9A27A" stroke-width="1.8"/><path d="M19 13l-4 5 3 1v13h8V19l3-1-4-5z" fill="#FFB8C6" ${st(1.1)}/><path d="M37 13l-4 5 3 1v11h8V19l3-1-4-5z" fill="#8FB0F5" ${st(1.1)}/><path d="M6 5h48" stroke="${O}" stroke-width="3" stroke-linecap="round"/><path d="M13 55v3M47 55v3" stroke="${O}" stroke-width="2.6"/>`},
+ tent:{n:'고양이 텐트',c:2,p:'floor',w:18,box:1,s:`<path d="M30 8 52 56H8z" fill="#B8A2F0" ${st(2)} stroke-linejoin="round"/><path d="M30 8v48" stroke="${O}" stroke-width="1.6"/><path d="M30 20l-9 36M30 20l9 36" stroke="#9A82DE" stroke-width="1.2"/><path d="M30 8l4-5" stroke="${O}" stroke-width="1.6"/><path d="M34 3l6 2-6 2z" fill="#FF7563"/>`,
+   so:`<path d="M30 8 52 56H8z" fill="#B8A2F0" ${st(2)} stroke-linejoin="round"/><path d="M30 18l12 38H18z" fill="#4A3B5E"/><path d="M30 18c-6 10-10 22-14 38h6c2-12 4-24 8-38zM30 18c6 10 10 22 14 38h-6c-2-12-4-24-8-38z" fill="#CDBDF6" ${st(1.2)}/><path d="M30 8l4-5" stroke="${O}" stroke-width="1.6"/><path d="M34 3l6 2-6 2z" fill="#FF7563"/>`},
+ toybox:{n:'장난감 상자',c:2,p:'floor',w:16,box:1,s:`<rect x="8" y="26" width="44" height="30" rx="3" fill="#FFD66B" ${st(2)}/><rect x="6" y="20" width="48" height="9" rx="3" fill="#FFB347" ${st(2)}/><path d="M22 40l4 4 4-4 4 4 4-4" stroke="#FF7563" stroke-width="2" fill="none"/><circle cx="30" cy="24.5" r="2" fill="${O}"/>`,
+   so:`<path d="M8 24 4 4h52l-4 20z" fill="#FFB347" ${st(2)}/><rect x="8" y="26" width="44" height="30" rx="3" fill="#FFD66B" ${st(2)}/><rect x="10" y="26" width="40" height="5" fill="#5E4636"/><circle cx="18" cy="25" r="5" fill="#FF7563" ${st(1.2)}/><path d="M40 16v10" stroke="${O}" stroke-width="1.4"/><path d="M38 16c4-6 8-2 4 0z" fill="#7CD7C2"/><path d="M22 40l4 4 4-4 4 4 4-4" stroke="#FF7563" stroke-width="2" fill="none"/>`},
+ drawer:{n:'서랍장',c:2,p:'floor',w:18,s:`<rect x="8" y="14" width="44" height="40" rx="3" fill="#FFE9D2" ${st(2)}/><path d="M8 27h44M8 40h44" stroke="${O}" stroke-width="1.6"/><path d="M26 20h8M26 33h8M26 46h8" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M12 54v4M48 54v4" stroke="${O}" stroke-width="2.4"/><path d="M38 14c0-6 6-8 8-4" stroke="#6FBF7A" stroke-width="2" fill="none"/><path d="M36 14h12v-3H36z" fill="#F59C8B" ${st(1.2)}/>`},
+ bigplant:{n:'큰 화분',c:2,p:'floor',w:16,s:`<path d="M18 40h24l-3 16H21z" fill="#E7A27E" ${st(2)}/><path d="M30 40C20 32 14 20 18 8c6 8 10 20 12 32zM30 40c10-8 16-20 12-32-6 8-10 20-12 32zM30 40c-4-12-2-24 0-34 2 10 4 22 0 34z" fill="#8FD694" ${st(1.6)}/>`},
+ hammock:{n:'창가 해먹',c:2,p:'wall',w:20,s:`<path d="M6 10l8 14M54 10l-8 14" stroke="${O}" stroke-width="1.4"/><path d="M12 22c8 14 28 14 36 0z" fill="#FFD3E1" ${st(1.8)}/><circle cx="6" cy="10" r="2.6" fill="#C9A27A" ${st(1.2)}/><circle cx="54" cy="10" r="2.6" fill="#C9A27A" ${st(1.2)}/>`},
+ // --- 마당 ---
+ tree:{n:'나무',c:2,p:'floor',w:28,s:`<path d="M26 56V34h8v22z" fill="#B9774A" ${st(1.8)}/><circle cx="30" cy="22" r="16" fill="#8FD694" ${st(2)}/><circle cx="18" cy="28" r="10" fill="#7CCB7F" ${st(1.8)}/><circle cx="42" cy="28" r="10" fill="#7CCB7F" ${st(1.8)}/><circle cx="24" cy="18" r="2" fill="#FF7563"/><circle cx="38" cy="22" r="2" fill="#FF7563"/><circle cx="32" cy="12" r="2" fill="#FF7563"/>`},
+ flowerbed:{n:'꽃밭',c:1,p:'floor',w:24,s:`<path d="M4 56c0-8 8-12 26-12s26 4 26 12z" fill="#A57A55" ${st(1.8)}/>${[[12,40,'#FF9AB3'],[22,36,'#FFD166'],[32,38,'#B8A2F0'],[42,35,'#FF9AB3'],[50,41,'#FFD166']].map(([x,y,c])=>`<path d="M${x} 50v-${50-y}" stroke="#6FBF7A" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="4" fill="${c}" ${st(1.2)}/><circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}`},
+ cathouse:{n:'마당 고양이 집',c:2,p:'floor',w:18,box:1,s:`<rect x="12" y="26" width="36" height="30" fill="#FFE2B8" ${st(2)}/><path d="M8 28 30 8l22 20" fill="#F59C8B" ${st(2)} stroke-linejoin="round"/><path d="M23 56V45a7 7 0 0 1 14 0v11z" fill="#5E4636"/><path d="M30 18v4" stroke="${O}" stroke-width="1.4"/>`,
+   so:`<rect x="12" y="26" width="36" height="30" fill="#FFE2B8" ${st(2)}/><path d="M13 27h34v5H13z" fill="#5E4636"/><g transform="rotate(-24 10 26) translate(-2 -8)"><path d="M8 28 30 8l22 20" fill="#F59C8B" ${st(2)} stroke-linejoin="round"/></g><path d="M23 56V45a7 7 0 0 1 14 0v11z" fill="#5E4636"/>`},
+ bench:{n:'벤치',c:1,p:'floor',w:22,s:`<rect x="6" y="22" width="48" height="6" rx="2" fill="#C98A55" ${st(1.6)}/><rect x="6" y="32" width="48" height="6" rx="2" fill="#C98A55" ${st(1.6)}/><path d="M12 38v18M48 38v18M12 22v-4M48 22v-4" stroke="${O}" stroke-width="2.6"/>`},
+ birdbath:{n:'새 물그릇',c:1,p:'floor',w:12,s:`<path d="M24 56h12l-3-26h-6z" fill="#CFD5DD" ${st(1.8)}/><path d="M10 26h40c0 6-8 8-20 8s-20-2-20-8z" fill="#CFD5DD" ${st(1.8)}/><ellipse cx="30" cy="26" rx="18" ry="3" fill="#BDE7FF"/>`},
+ fence:{n:'울타리',c:1,p:'floor',w:44,z:-1,s:`${[4,14,24,34,44,54].map(x=>`<path d="M${x-3} 56V22l3-4 3 4v34z" fill="#FFF6EA" ${st(1.4)}/>`).join('')}<rect x="0" y="30" width="60" height="4" fill="#FFF6EA" ${st(1.2)}/><rect x="0" y="44" width="60" height="4" fill="#FFF6EA" ${st(1.2)}/>`},
+ // --- 다락방 ---
+ trunk:{n:'여행 트렁크',c:2,p:'floor',w:20,box:1,s:`<rect x="8" y="28" width="44" height="28" rx="3" fill="#C98463" ${st(2)}/><path d="M8 30v-6a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v6z" fill="#DB9A75" ${st(2)}/><path d="M18 16v40M42 16v40" stroke="#E8C26A" stroke-width="3"/><rect x="26" y="27" width="8" height="7" rx="1" fill="#E8C26A" ${st(1.2)}/>`,
+   so:`<path d="M10 28 6 6h48l-4 22z" fill="#DB9A75" ${st(2)}/><path d="M18 8v20M42 8v20" stroke="#E8C26A" stroke-width="3"/><rect x="8" y="28" width="44" height="28" rx="3" fill="#C98463" ${st(2)}/><rect x="10" y="28" width="40" height="6" fill="#5E4636"/><path d="M18 34v22M42 34v22" stroke="#E8C26A" stroke-width="3"/>`},
+ oldchair:{n:'흔들의자',c:2,p:'floor',w:18,s:`<path d="M16 8h20v28H16z" fill="#E7C9A3" ${st(1.8)}/><path d="M20 12v20M26 12v20M32 12v20" stroke="#C9A27A" stroke-width="1.4"/><rect x="12" y="34" width="30" height="7" rx="2" fill="#F59C8B" ${st(1.8)}/><path d="M16 41v10M38 41v10" stroke="${O}" stroke-width="2.4"/><path d="M8 52c10 6 30 6 40-2" stroke="${O}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`},
+ lantern:{n:'옛날 램프',c:1,p:'floor',w:9,s:`<path d="M24 20h12l2 30H22z" fill="#FFE9A8" ${st(1.8)}/><path d="M22 50h16v6H22zM24 20l6-8 6 8" fill="#C98463" ${st(1.6)}/><path d="M30 12V6" stroke="${O}" stroke-width="1.6"/><circle cx="30" cy="36" r="4" fill="#FFB347"/>`}};
+Object.assign(RM_ITEMS,add);
+Object.assign(RM_SPOTS,{tower2:[[16,6,'sleep',1],[30,32,'lie',1],[45,14,'sit',1]],tower3:[[30,9,'sit',1],[13,20,'sit',1],[47,14,'sit',1]],tower4:[[22,7,'sleep',1],[42,20,'sit',1],[18,26,'sit',1]],
+  catstep:[[11,42,'sit',1],[30,28,'sit',1],[49,14,'sleep',1]],scratcher:[[30,12,'sit',1]],tunnel:[[30,24,'sleep',1]],fireplace:[[30,9,'sleep',1]],piano:[[30,9,'sit',1],[30,35,'lie',1]],
+  wardrobe:[[30,4,'sleep',1]],tent:[],toybox:[[30,19,'sit',1]],drawer:[[22,13,'sit',1]],bigplant:[[30,56,'sit',-1]],hammock:[[30,26,'sleep',1]],
+  tree:[[30,8,'sit',1],[42,30,'sleep',1]],flowerbed:[[30,44,'sit',1]],cathouse:[[30,20,'sit',1]],bench:[[22,21,'sleep',1],[40,21,'sit',1]],birdbath:[[30,24,'sit',1]],
+  trunk:[[30,15,'sleep',1]],oldchair:[[26,33,'sleep',1]]});
+Object.assign(RM_WALL,{
+ lemon:{n:'레몬 줄무늬',c:1,css:'repeating-linear-gradient(90deg,#FFF3B8 0 16px,#FFFBE3 16px 32px)'},
+ dotpink:{n:'분홍 물방울',c:1,css:'radial-gradient(circle,#FFC2D1 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#FFE1EA 2px,transparent 2.5px) 11px 11px/22px 22px,#FFF5F8'},
+ lilac:{n:'라일락 별',c:2,css:'radial-gradient(circle,#C9B6F2 1.8px,transparent 2.2px) 0 0/16px 16px,radial-gradient(circle,#fff 1.2px,transparent 1.6px) 8px 8px/16px 16px,#E9E1FB'},
+ brick:{n:'벽돌',c:2,css:'repeating-linear-gradient(0deg,#F7E3D6 0 2px,transparent 2px 16px),repeating-linear-gradient(90deg,#F7E3D6 0 2px,transparent 2px 32px),#E9A98A'},
+ wave:{n:'민트 물결',c:1,css:'radial-gradient(circle at 50% 0,transparent 7px,#BFEADB 7.5px 9px,transparent 9.5px) 0 0/20px 12px,#F0FBF7'},
+ leaf:{n:'나뭇잎',c:2,css:'radial-gradient(ellipse 4px 7px at 50% 50%,#A8D8A0 96%,transparent) 0 0/20px 20px,radial-gradient(ellipse 4px 7px at 50% 50%,#C8E8C0 96%,transparent) 10px 10px/20px 20px,#F2FAEE'},
+ peach:{n:'복숭아 반반',c:1,css:'linear-gradient(#FFE3D3 0 62%,#FFFFFF 62% 66%,#F7C6AE 66%)'},
+ garden:{n:'마당 하늘',c:9,css:'radial-gradient(ellipse 34px 12px at 18% 30%,#fff 96%,transparent) ,radial-gradient(ellipse 26px 9px at 74% 20%,#fff 96%,transparent),linear-gradient(#BFE7FF,#E9F7FF 80%,#F4FBEA)'},
+ attic:{n:'다락 나무벽',c:9,css:'repeating-linear-gradient(90deg,#E7C9A3 0 22px,#D8B78E 22px 24px)'}});
+Object.assign(RM_FLOOR,{
+ herring:{n:'헤링본 마루',c:2,css:'repeating-linear-gradient(45deg,#E2B47E 0 10px,#D6A46C 10px 20px)'},
+ marble:{n:'대리석',c:2,css:'linear-gradient(115deg,transparent 40%,rgba(180,180,200,.35) 41%,transparent 43%),linear-gradient(25deg,transparent 60%,rgba(180,180,200,.3) 61%,transparent 63%),#F4F4F7'},
+ bluecarpet:{n:'하늘 카펫',c:1,css:'radial-gradient(circle,#A9C8F5 1.6px,transparent 2px) 0 0/14px 14px,#D6E6FF'},
+ pinkrug:{n:'분홍 카펫',c:1,css:'radial-gradient(circle,#FFC7D6 1.6px,transparent 2px) 0 0/12px 12px,#FFE4EC'},
+ checker:{n:'흑백 체크',c:2,css:'conic-gradient(#fff 25%,#4E4A5A 0 50%,#fff 0 75%,#4E4A5A 0) 0 0/28px 28px'},
+ lawn:{n:'마당 잔디',c:9,css:'radial-gradient(circle at 30% 40%,#7CCB7F 2px,transparent 3px) 0 0/14px 12px,#9ED98A'},
+ oldwood:{n:'다락 마루',c:9,css:'repeating-linear-gradient(90deg,#C9A27A 0 30px,#B8916A 30px 32px)'}});
+RM_RT.yard={n:'마당',e:'🌳',d:'',wall:'garden',floor:'lawn',sp:1,it:[['fence',50,64],['tree',14,88],['flowerbed',78,94],['cathouse',52,90],['bench',34,96]]};
+RM_RT.attic={n:'다락방',e:'🕯',d:'',wall:'attic',floor:'oldwood',sp:1,it:[['trunk',26,90],['box',74,92],['oldchair',52,88],['lantern',88,94]]};
+// 고양이가 먹어도 되는 간식으로 (닭다리 그림 대신)
+const SN={churu:{n:'츄르',e:'🐟'},chicken:{n:'닭가슴살 트릿',e:'🐔'},cookie:{n:'캣닢 트릿',e:'🌿'},cake:{n:'고양이 케이크',e:'🎂'},milk:{n:'고양이 전용 우유',e:'🥛'}};
+for(const k in SN)if(RM_SNACK[k])Object.assign(RM_SNACK[k],SN[k]);
+})();
+// 상자·옷장처럼 열리는 가구
+const RM_BOX=Object.keys(RM_ITEMS).filter(k=>RM_ITEMS[k].box);
+function rmOpenItem(div,k,ms){const I=RM_ITEMS[k];if(!I||!I.so||!div)return;const sv=div.querySelector('svg');if(!sv)return;if(div._open){clearTimeout(div._ot)}div._open=1;sv.innerHTML=I.so;div.classList.add('rmopen');
+  div._ot=setTimeout(()=>{sv.innerHTML=I.s;div._open=0;div.classList.remove('rmopen')},ms||1600)}
+// 집사 말풍선: 화면 가운데를 가리지 않게 작은 이모지 풍선으로
+jsSay=function(el,t){el.querySelectorAll('.jsbub').forEach(b=>b.remove());const m=String(t||'').match(/\p{Extended_Pictographic}/u);const h=document.createElement('i');h.className='jsbub jsmini';h.textContent=m?m[0]:'♪';el.appendChild(h);setTimeout(()=>h.remove(),1600)};
+
+// ===== CATBODY: 품종마다 몸집·체형·다리·꼬리·털·무늬·성격이 달라요 =====
+// sz 크기, bd 체형(chub 통통 / slim 날씬 / big 크고 듬직), lg 다리(short/long), tl 꼬리(bushy 풍성 / thin 가는 / stub 짧은 / none 없음 / ring 고리무늬 / curl 곱슬), tm 성격(act 활발 / calm 느긋)
+const CAT_KEY=[
+ ['셀커크',{bd:'chub',tm:'calm',tl:'curl'}],['라펌',{tl:'curl'}],['데본',{sz:.9,bd:'slim',tl:'curl',tm:'act'}],['코니시',{sz:.92,bd:'slim',lg:'long',tl:'curl',tm:'act'}],
+ ['메인쿤',{sz:1.3,bd:'big',tl:'ring'}],['노르웨이',{sz:1.2,bd:'big',tl:'ring'}],['시베리안',{sz:1.18,bd:'big'}],['랙돌',{sz:1.2,bd:'big',tm:'calm'}],['라가머핀',{sz:1.18,bd:'big',tm:'calm'}],
+ ['히말라얀',{bd:'chub',tm:'calm'}],['페르시안',{bd:'chub',tm:'calm'}],['엑조틱',{bd:'chub',tm:'calm'}],['브리티시',{sz:1.08,bd:'chub',tm:'calm'}],['샤르트뢰',{sz:1.1,bd:'chub',tm:'calm'}],
+ ['스코티시',{bd:'chub',tm:'calm'}],['하이랜드 폴드',{bd:'chub',tm:'calm'}],['버먼',{bd:'big',tm:'calm'}],['네벨룽',{bd:'slim',tm:'calm'}],
+ ['오리엔탈',{bd:'slim',lg:'long',tl:'thin',tm:'act'}],['컬러포인트',{bd:'slim',lg:'long',tl:'thin',tm:'act'}],['발리니즈',{bd:'slim',lg:'long',tm:'act'}],['자바니즈',{bd:'slim',lg:'long',tm:'act'}],['샴',{bd:'slim',lg:'long',tl:'thin',tm:'act'}],['타이',{bd:'slim',tm:'act'}],
+ ['아비시니안',{bd:'slim',lg:'long',tm:'act'}],['소말리',{bd:'slim',tm:'act'}],['싱가푸라',{sz:.8,bd:'slim'}],['벵골',{sz:1.05,lg:'long',tm:'act'}],['오시캣',{sz:1.05,lg:'long',tm:'act'}],['이집션',{bd:'slim',lg:'long',tm:'act'}],
+ ['사바나',{sz:1.15,bd:'slim',lg:'long',tm:'act'}],['세렝게티',{bd:'slim',lg:'long',tm:'act'}],['차우시',{sz:1.18,bd:'slim',lg:'long',tm:'act'}],['치토',{sz:1.2,tm:'act'}],['토이거',{tm:'act'}],
+ ['밤비노',{sz:.85,bd:'slim',lg:'short',tl:'thin',tm:'act'}],['스핑크스',{bd:'slim',tl:'thin',tm:'act'}],['돈스코이',{bd:'slim',tl:'thin',tm:'act'}],['피터볼드',{bd:'slim',lg:'long',tl:'thin',tm:'act'}],['레브코이',{bd:'slim',lg:'long',tl:'thin'}],['엘프',{bd:'slim',tl:'thin',tm:'act'}],
+ ['먼치킨',{sz:.9,lg:'short'}],['민우엣',{sz:.88,lg:'short'}],['스쿠컴',{sz:.82,lg:'short',tl:'curl'}],['맹크스',{bd:'chub',tl:'none'}],['킴릭',{bd:'chub',tl:'none'}],['밥테일',{sz:1.05,tl:'stub'}],['픽시밥',{sz:1.12,tl:'stub'}],
+ ['터키시 반',{sz:1.1,tm:'act'}],['터키시 앙고라',{bd:'slim',tm:'act'}],['라이코이',{bd:'slim',tl:'thin',tm:'act'}],['버미즈',{bd:'chub',tm:'act'}],['봄베이',{bd:'chub'}],['통키니즈',{tm:'act'}],['러시안 블루',{bd:'slim'}],['하바나',{bd:'slim'}],['아메리칸 숏헤어',{bd:'chub'}]];
+function catTr(b){const f=b.f||'';const t=Object.assign({sz:1,bd:'mid',lg:'mid',tl:'mid',tm:'mid'},((CAT_KEY.find(([k])=>(b.n||'').includes(k))||[])[1])||{});
+  if(t.tl==='mid'){if(f.includes('H'))t.tl='thin';else if(f.includes('S'))t.tl='stub';else if(f.includes('L'))t.tl='bushy';else if(f.includes('C'))t.tl='curl'}
+  if(t.tl==='ring'&&!f.includes('L'))t.tl='mid';if(t.tl==='ring'||(t.tl==='mid'&&b.p==='t'&&f.includes('L')))t.tl=f.includes('L')?'ring':t.tl;
+  t.long=f.includes('L');t.curly=f.includes('C');t.bald=f.includes('H');t.wpaw=f.includes('W');return t}
+function catTemper(b){return b?catTr(b).tm:'mid'}
+// 꼬리
+function catTail(b,T,d){const O=RM_OL;const tc=(b.p==='p'||b.p==='v')?b.d:b.b;
+  if(T.tl==='none')return '';
+  if(T.tl==='stub'){const m=d.match(/^M([\d.-]+) ([\d.-]+)/);const x=+m[1],y=+m[2];return `<circle cx="${x+1}" cy="${y-1}" r="3.4" fill="${tc}" stroke="${O}" stroke-width="1.4"/>`}
+  const w=T.tl==='bushy'||T.tl==='ring'?7.4:T.tl==='thin'?2:3.4;let s=`<g class="rmtail"><path d="${d}" stroke="${O}" stroke-width="${w+2}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${tc}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  if(T.tl==='ring')s+=`<path d="${d}" stroke="${b.d}" stroke-width="${w}" fill="none" stroke-dasharray="2.2 3.2" stroke-linecap="butt" opacity=".75"/>`;
+  else if(b.p==='t'||b.p==='d')s+=`<path d="${d}" stroke="${b.d}" stroke-width="${w*.9}" fill="none" stroke-dasharray="1.6 3.4" opacity=".55"/>`;
+  return s+'</g>'}
+// 몸통 무늬·털
+function catMarks(b,T,cx,cy,rx,ry){const d=b.d;let s='';const id='cb'+Math.random().toString(36).slice(2,8);
+  if(b.p==='t')s+=[-.45,-.05,.35].map(k=>`<path d="M${cx+rx*k} ${cy-ry*.95}q${rx*.12} ${ry*.6} 0 ${ry*1.05}" stroke="${d}" stroke-width="1.6" fill="none" opacity=".7" stroke-linecap="round"/>`).join('');
+  if(b.p==='d')s+=[[-.5,-.3],[.05,-.5],[.45,-.15],[-.15,.2],[.35,.35]].map(([a,c])=>`<ellipse cx="${cx+rx*a}" cy="${cy+ry*c}" rx="1.7" ry="1.3" fill="${d}" opacity=".8"/>`).join('');
+  if(b.p==='b'||b.p==='v'||T.wpaw||b.p==='x')s+=`<ellipse cx="${cx-rx*.35}" cy="${cy+ry*.25}" rx="${rx*.45}" ry="${ry*.6}" fill="#fff" opacity="${b.p==='x'?.35:.9}"/>`;
+  if(T.bald)s+=`<path d="M${cx-rx*.5} ${cy-ry*.3}q3 -2 6 0M${cx-rx*.3} ${cy+ry*.1}q3 -2 6 0" stroke="${d}" stroke-width=".9" fill="none" opacity=".7"/>`;
+  if(T.curly)s+=`<path d="M${cx-rx*.6} ${cy-ry*.2}q1.5-2 3 0t3 0t3 0t3 0M${cx-rx*.4} ${cy+ry*.3}q1.5-2 3 0t3 0t3 0" stroke="${d}" stroke-width=".9" fill="none" opacity=".7"/>`;
+  return s?`<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#${id})">${s}</g>`:''}
+function catFluff(b,cx,cy,rx,ry){const O=RM_OL;let s='';for(let k=0;k<7;k++){const a=Math.PI*(.15+k*.7/6);const x=cx+Math.cos(a)*rx*.98,y=cy+Math.sin(a)*ry*.98;s+=`<circle cx="${x}" cy="${y}" r="2.4" fill="${b.b}" stroke="${O}" stroke-width="1.2"/>`}
+  return s+`<ellipse cx="${cx}" cy="${cy}" rx="${rx-1}" ry="${ry-1}" fill="${b.b}"/>`}
+function catScale(T,inner,ax,ay){return T.sz===1?inner:`<g transform="translate(${ax} ${ay}) scale(${T.sz}) translate(${-ax} ${-ay})">${inner}</g>`}
+rmCat=function(b){const O=RM_OL;const T=catTr(b);
+  const bd={chub:[13.5,10],slim:[10.3,8.2],big:[13,9.6],mid:[12,9]}[T.bd];const lift=T.lg==='long'?3.4:T.lg==='short'?-1.6:0;
+  const cx=20,cy=40-lift,rx=bd[0]+(T.lg==='short'?1.6:0),ry=bd[1]-(T.lg==='short'?.8:0);const legTop=cy+ry*.55;const pawC=b.p==='p'?b.d:T.wpaw?'#fff':null;
+  const legs=`<path d="M${cx-7} ${legTop}V48M${cx+7} ${legTop}V48" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/><path d="M${cx-7} ${legTop}V48M${cx+7} ${legTop}V48" stroke="${b.b}" stroke-width="2.8" stroke-linecap="round"/>${pawC?`<path d="M${cx-7} 47.4v.6M${cx+7} 47.4v.6" stroke="${pawC}" stroke-width="2.8" stroke-linecap="round"/>`:''}`;
+  const tail=catTail(b,T,`M${cx+rx-2} ${cy+2}c9 0 10-10 5-13`);
+  const body=(T.long?catFluff(b,cx,cy,rx,ry):`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`)+catMarks(b,T,cx,cy,rx,ry);
+  const ruff=T.long?`<g fill="#fff" opacity=".55"><circle cx="${cx-3}" cy="${cy-ry+5}" r="3.4"/><circle cx="${cx+2}" cy="${cy-ry+5.5}" r="3.2"/><circle cx="${cx-.5}" cy="${cy-ry+8.5}" r="3"/></g>`:'';
+  const head=`<g transform="translate(1,${-1-lift}) scale(.95)">${bFace(b)}</g>`;
+  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}">${catScale(T,tail+legs+body+ruff+head,20,48)}</svg>`};
+const _cbPose0=rmPose;
+rmPose=function(b,pose){if(pose==='wave'||pose==='sit'||!['sleep','lie','stretch'].includes(pose))return _cbPose0(b,pose);const O=RM_OL;const T=catTr(b);
+  const bd={chub:1.12,slim:.88,big:1.08,mid:1}[T.bd];const tl=d=>catTail(b,T,d);let inner;
+  if(pose==='sleep'){const rx=16*bd,ry=7.5*(T.bd==='chub'?1.1:1);inner=`${tl('M6 46c-6 2-8-4-2-6')}${T.long?catFluff(b,22,44,rx,ry):`<ellipse cx="22" cy="44" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`}${catMarks(b,T,22,44,rx,ry)}<g transform="translate(5,15) scale(.72)">${bFace(b,true)}</g><text x="34" y="18" class="rmz">z</text><text x="38" y="11" class="rmz z2">z</text>`}
+  else if(pose==='lie'){const rx=15*bd,ry=6.5*(T.bd==='chub'?1.12:1);inner=`${tl('M38 44c6 0 7-6 3-8')}${T.long?catFluff(b,24,44,rx,ry):`<ellipse cx="24" cy="44" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`}${catMarks(b,T,24,44,rx,ry)}<path d="M6 49h8M12 49h8" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(-3,13) scale(.78)">${bFace(b)}</g>`}
+  else{inner=`${tl('M34 30c6-6 8-12 4-16')}<path d="M6 44c4-6 22-14 30-12 3 1 2 6-1 8-6 3-20 6-29 6z" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>${catMarks(b,T,20,40,12,5)}<path d="M4 48h9M30 46v4" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(-6,20) scale(.68)">${bFace(b)}</g>`}
+  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}">${catScale(T,inner,20,48)}</svg>`};
+// 품종 특징 한 줄 (고양이 정보 창에 보여 줘요)
+function catTraitText(b){const T=catTr(b);const a=[];if(T.sz>=1.15)a.push('몸집이 아주 커요');else if(T.sz>=1.05)a.push('몸집이 큰 편');else if(T.sz<=.85)a.push('아주 작은 고양이');else if(T.sz<1)a.push('작은 편');
+  if(T.lg==='short')a.push('다리가 짧아요');if(T.lg==='long')a.push('다리가 길고 늘씬해요');if(T.bd==='chub')a.push('통통하고 동글동글');if(T.bd==='slim'&&T.lg!=='long')a.push('날씬해요');
+  if(T.tl==='none')a.push('꼬리가 없어요');if(T.tl==='stub')a.push('꼬리가 짧고 뭉툭해요');if(T.tl==='ring')a.push('풍성한 꼬리에 고리 무늬');else if(T.tl==='bushy')a.push('꼬리가 풍성해요');if(T.tl==='thin')a.push('꼬리가 가늘고 길어요');if(T.tl==='curl')a.push('곱슬 털');
+  if(T.tm==='act')a.push('활발해서 자주 돌아다녀요');if(T.tm==='calm')a.push('느긋해서 잘 누워 있어요');return a.join(' · ')}
+
+// ===== ADOPT-OUT: 2단계 '좋은 가족 찾아 주기' =====
 // 보호소 6마리가 모두 가족이 되면 새 고양이가 와요. 공부로 마음을 열어 준 뒤, 그 고양이에게 꼭 맞는 입양 가족을 찾아 보내요.
 const SH_CATS2=[
  {i:156,n:'보리',b:'#D8B48A',d:'#9A6B3E',e:'g',p:'t',ear:'n',f:'',need:'company',fam:'remote',bad:['busy','nabi'],t:'편의점 앞에서 매일 밥을 얻어먹던 길고양이예요. 사람을 좋아해서 혼자 있으면 외로워해요.'},
@@ -5492,129 +5641,180 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-aostart],[
     try{if(H.follow===c.i)H.follow=null;if(H.ev&&H.ev.i===c.i)H.ev=null;shLog(`🏡 ${b.n} → ${F.n}로 입양`)}catch(x){}
     H.cur=null;AO_STEP=null;save();ask(shFace(b,96),`${esc(b.n)}, 잘 가! 🏡`,`${esc(F.n)}에서 새 삶을 시작해요. 내일 새 가족에게서 편지가 올 거예요.<br><small>지금까지 ${Object.keys(H.sent).length}마리에게 좋은 가족을 찾아 줬어요.</small>`,[],'닫기');rmRender();return}},true);
 
-// ===== HOUSE: 우리 집 전체 보기 (여러 층 방 + 가운데 계단 + 다락방) =====
-// 방들을 2개씩 한 층에 놓고, 가운데 계단으로 이어요. 고양이는 계단을 오르내리며 방을 옮겨 다니고 가구 뒤에 숨어요.
-const HG={L:4,CW:38,SW:16,CH:28.5,SL:2.2,ROOF:27,GR:13};
-const HS_HIDE=['box','plant','sofa','shelf','tower','bed','desk','bathtub','washer','basket'];
-const HS_ATTIC=[['box',31,0],['basket',69,1]]; // 다락방 상자·바구니 (숨는 곳)
-let HS={T:null,seek:null,g:null};
-function hsOn(){const R=rmS();if(R.hsView==null)R.hsView=true;return !!R.hsView&&RM_TAB==='room'&&!RM_NEW}
-function hsGeo(){const R=rmS();const n=R.rooms.length;const N=Math.max(1,Math.ceil(n/2));const P=HG.CH+HG.SL;const T=HG.ROOF+N*P+HG.GR;
-  const cells=[];for(let k=0;k<N*2;k++){const f=Math.floor(k/2),side=k%2;const x0=side?HG.L+HG.CW+HG.SW:HG.L;const y0=HG.ROOF+(N-1-f)*P+HG.SL;cells.push({k,f,side,x0,y0,w:HG.CW,h:HG.CH,r:R.rooms[k]||null})}
-  return HS.g={N,P,T,cells,yb:f=>HG.ROOF+(N-1-f)*P+HG.SL+HG.CH}}
+// ===== HOUSE: 고양이 하우스 (층마다 방 2개 + 가운데 계단 + 다락방 + 마당) =====
+// 고양이는 방이 정해져 있지 않아요. 집 안을 자유롭게 돌아다니고, 지금 있는 곳은 R.loc[고양이]에 적어 둬요.
+// 방(다락방·마당 포함)을 누르면 그 방이 크게 열리고, 지금 그 방에 있는 고양이들이 보여요.
+const HG={L:4,CW:38,SW:16,CH:28.5,SL:2.2,ROOF:27,YH:31.5};
+const HS_SP=['yard','attic'];
+const HS_HIDE=['box','plant','sofa','shelf','tower','bed','desk','bathtub','washer','basket','tower2','tower3','tower4','tunnel','fireplace','piano','drawer','bigplant','tree','bench','oldchair','flowerbed'];
+let HS={T:null,seek:null,g:null,dirty:0,zt:null};
+const hsNorm=R=>R.rooms.filter(r=>!HS_SP.includes(r.t));
+const hsSpRoom=(R,t)=>R.rooms.find(r=>r.t===t);
+// 마당·다락방을 방 목록 끝에 한 번만 만들어 둬요 (R.cur는 건드리지 않아요)
+function hsEnsure(R){if(!R||!R.rooms||R._hsOk)return;HS_SP.forEach(t=>{if(hsSpRoom(R,t))return;const T=RM_RT[t];const r={id:R.rid++,t,name:T.n,wall:T.wall,floor:T.floor,items:[]};
+  T.it.forEach(([k,x,y])=>{r.items.push({id:R.nid++,k,x,y,f:0});if(!R.own.includes(k))R.own.push(k)});R.rooms.push(r)});
+  if(!R.loc){R.loc={};for(const i in (R.home||{}))R.loc[i]=R.home[i]}Object.defineProperty(R,'_hsOk',{value:1,enumerable:false,configurable:true})}
+const _hsRmS0=rmS;rmS=function(){const R=_hsRmS0.apply(this,arguments);try{hsEnsure(R)}catch(e){}return R};
+// 고양이가 지금 있는 곳 (없으면 아무 방이나 골라 줘요)
+rmHomeOf=function(i){const R=rmS();R.loc=R.loc||{};const v=R.loc[i];if(R.rooms.some(r=>r.id===v))return v;const n=hsNorm(R);const r=n.length?n[(i*7)%n.length]:R.rooms[0];R.loc[i]=r.id;return r.id};
+function hsSetLoc(i,id){const R=rmS();R.loc=R.loc||{};if(R.loc[i]!==id){R.loc[i]=id;HS.dirty=1}}
+setInterval(()=>{if(HS.dirty){HS.dirty=0;try{save()}catch(e){}}},8000);
+// ---------- 집 모양 계산 ----------
+function hsGeo(){const R=rmS();const rooms=hsNorm(R);const n=rooms.length;const N=Math.max(1,Math.ceil(n/2));const P=HG.CH+HG.SL;const G=HG.ROOF+N*P+HG.SL;const T=G+HG.YH;
+  const cells=[];for(let k=0;k<N*2;k++){const f=Math.floor(k/2),side=k%2;const x0=side?HG.L+HG.CW+HG.SW:HG.L;const y0=HG.ROOF+(N-1-f)*P+HG.SL;cells.push({k,f,side,x0,y0,w:HG.CW,h:HG.CH,r:rooms[k]||null,kind:'room'})}
+  const yard={kind:'yard',f:-1,x0:0,w:100,h:75,y0:G-.58*75,r:hsSpRoom(R,'yard')};const attic={kind:'attic',f:N,x0:25,w:50,h:37.5,y0:HG.ROOF-.97*37.5,r:hsSpRoom(R,'attic')};
+  const g={N,P,T,G,cells,yard,attic,yb:f=>HG.ROOF+(N-1-f)*P+HG.SL+HG.CH};g.places=[...cells.filter(c=>c.r),yard,attic].filter(p=>p.r);return HS.g=g}
 const hsPct=(g,y)=>(y/g.T*100);
-// 계단: f층 바닥에서 f+1층 바닥으로. 짝수 층은 왼쪽→오른쪽으로 올라가요
+const HX=()=>HG.L+HG.CW+HG.SW/2;
+function hsPlaceOf(g,id){return g.places.find(p=>p.r.id===id)||g.places[0]}
 function hsStairStart(g,f){return {x:f%2?HG.L+HG.CW+HG.SW-1.6:HG.L+HG.CW+1.6,y:g.yb(f)}}
 function hsStairEnd(g,f){return {x:f%2?HG.L+HG.CW+1.6:HG.L+HG.CW+HG.SW-1.6,y:g.yb(f+1)}}
-function hsItemGeo(c,it){const I=RM_ITEMS[it.k];if(!I)return null;const x=c.x0+it.x/100*c.w,y=c.y0+it.y/100*c.h,w=I.w/100*c.w;
-  const z=I.z===-1?Math.round(c.y0*4)+2:I.p==='wall'?Math.round(c.y0*4)+1:Math.round(y*4);return {I,x,y,w,z}}
-function hsSvg(g){const {N,T}=g;const W=100,R0=HG.ROOF,OL='#4A3B34';const top=HG.ROOF,bot=g.yb(0);
+function hsItemGeo(p,it){const I=RM_ITEMS[it.k];if(!I)return null;if(p.kind!=='room'&&(I.p==='wall'||it.y<60||it.k==='fence'))return null;const x=p.x0+it.x/100*p.w,y=p.y0+it.y/100*p.h,w=I.w/100*p.w;
+  const z=I.z===-1?Math.round((p.kind==='room'?p.y0:y-6)*4)+2:I.p==='wall'?Math.round(p.y0*4)+1:Math.round(y*4);return {I,x,y,w,z}}
+function hsFloorPt(p){if(p.kind==='attic')return {x:p.x0+p.w*(.12+Math.random()*.76),y:p.y0+p.h*(.9+Math.random()*.07)};return {x:p.x0+p.w*(.08+Math.random()*.84),y:p.y0+p.h*(.86+Math.random()*.11)}}
+// ---------- 그리기 ----------
+function hsSvg(g){const {N,T,G}=g;const R0=HG.ROOF,OL='#4A3B34';const top=HG.ROOF,bot=g.yb(0);const X=HX();
   let s=`<svg class="hssvg" viewBox="0 0 100 ${T}" preserveAspectRatio="none" aria-hidden="true">`;
-  // 잔디와 길
-  s+=`<rect x="-2" y="${bot+HG.SL}" width="104" height="${HG.GR+2}" fill="#A9DE8E"/><path d="M-2 ${bot+HG.SL} H102" stroke="${OL}" stroke-width=".5"/>`;
-  s+=`<path d="M44 ${bot+HG.SL} L41 ${T} H59 L56 ${bot+HG.SL}Z" fill="#F3DDB8" stroke="${OL}" stroke-width=".35"/>`;
-  [[8,3],[16,7],[84,4],[92,8],[24,9],[76,10]].forEach(([x,dy])=>{s+=`<g transform="translate(${x} ${bot+HG.SL+dy})"><circle r="1.1" fill="${['#FF9AB3','#FFD166','#B8A2F0'][x%3]}"/><circle r=".45" fill="#fff"/></g>`});
-  // 지붕(다락방 단면)
+  s+=`<path d="M-2 ${G} H102" stroke="${OL}" stroke-width=".5"/>`;
   s+=`<path d="M1 ${R0} L50 2 L99 ${R0}Z" fill="#FFF0DE" stroke="${OL}" stroke-width=".7" stroke-linejoin="round"/>`;
-  s+=`<path d="M-1.5 ${R0+.8} L50 .2 L101.5 ${R0+.8}" fill="none" stroke="#F39A86" stroke-width="3.2" stroke-linejoin="round"/><path d="M-1.5 ${R0+.8} L50 .2 L101.5 ${R0+.8}" fill="none" stroke="${OL}" stroke-width=".5" stroke-linejoin="round" transform="translate(0 1.7)"/>`;
-  s+=`<path d="M20 ${R0-1} L50 7 L80 ${R0-1}" fill="none" stroke="#E9D2B8" stroke-width=".6" stroke-dasharray="1.4 1.4"/>`;
-  s+=`<circle cx="50" cy="${R0*0.5}" r="4.6" fill="#BDE7FF" stroke="${OL}" stroke-width=".6"/><path d="M45.4 ${R0*0.5} H54.6 M50 ${R0*0.5-4.6} V${R0*0.5+4.6}" stroke="#fff" stroke-width=".8"/><path d="M51.6 ${R0*0.5-2.2} l.5 1 1.1.1 -.8.7 .3 1.1 -1.1-.6 -1 .6 .2-1.1 -.8-.7 1.1-.1Z" fill="#FFE07A"/>`;
+  s+=`<path d="M-1.5 ${R0+.8} L50 .2 L101.5 ${R0+.8}" fill="none" stroke="#F39A86" stroke-width="3.2" stroke-linejoin="round"/><path d="M-1.5 ${R0+2.5} L50 1.9 L101.5 ${R0+2.5}" fill="none" stroke="${OL}" stroke-width=".5" stroke-linejoin="round"/>`;
+  s+=`<path d="M26 ${R0} L50 8 L74 ${R0}" fill="none" stroke="#E2C6A4" stroke-width=".6"/>`;
+  s+=`<circle cx="50" cy="${R0*0.38}" r="3.6" fill="#BDE7FF" stroke="${OL}" stroke-width=".6"/><path d="M46.4 ${R0*0.38} H53.6 M50 ${R0*0.38-3.6} V${R0*0.38+3.6}" stroke="#fff" stroke-width=".7"/>`;
   s+=`<rect x="72" y="3" width="7" height="${R0*0.42}" fill="#E7A27E" stroke="${OL}" stroke-width=".6"/><rect x="71" y="2" width="9" height="2.4" rx=".6" fill="#C98463" stroke="${OL}" stroke-width=".5"/>`;
-  s+=`<path d="M50 .6 V-4" stroke="${OL}" stroke-width=".5"/>`;
-  // 벽 틀과 층 바닥
-  s+=`<rect x="${HG.L-1.4}" y="${top}" width="${W-2*HG.L+2.8}" height="${bot-top+HG.SL}" fill="none" stroke="${OL}" stroke-width=".7"/>`;
-  for(let f=0;f<=N;f++){const y=f===N?top:g.yb(f);s+=`<rect x="${HG.L-1.4}" y="${y}" width="${W-2*HG.L+2.8}" height="${HG.SL}" fill="#D69A62" stroke="${OL}" stroke-width=".4"/>`}
-  // 계단 칸 벽(연한 줄무늬)
+  s+=`<rect x="${HG.L-1.4}" y="${top}" width="${100-2*HG.L+2.8}" height="${bot-top+HG.SL}" fill="none" stroke="${OL}" stroke-width=".7"/>`;
+  for(let f=0;f<=N;f++){const y=f===N?top:g.yb(f);s+=`<rect x="${HG.L-1.4}" y="${y}" width="${100-2*HG.L+2.8}" height="${HG.SL}" fill="#D69A62" stroke="${OL}" stroke-width=".4"/>`}
   s+=`<rect x="${HG.L+HG.CW}" y="${top+HG.SL}" width="${HG.SW}" height="${bot-top-HG.SL}" fill="#FFE9D2"/>`;
   for(let f=0;f<N;f++){const y=g.yb(f)-HG.CH;s+=`<path d="M${HG.L+HG.CW} ${y} V${g.yb(f)} M${HG.L+HG.CW+HG.SW} ${y} V${g.yb(f)}" stroke="${OL}" stroke-width=".5"/>`}
-  // 계단(지그재그)
-  for(let f=0;f<N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);const n=7;let p=`M${a.x} ${a.y}`;for(let k=1;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;const yp=a.y+(b.y-a.y)*(k-1)/n;p+=` V${y} H${x}`}
-    s+=`<path d="${p} V${a.y}Z" fill="#E9B98B" stroke="${OL}" stroke-width=".45" stroke-linejoin="round"/>`;
-    s+=`<path d="M${a.x} ${a.y-7} L${b.x} ${b.y-7}" stroke="#B9774A" stroke-width=".7" stroke-linecap="round"/>`}
-  // 꼭대기 층에서 다락방으로 가는 사다리
-  {const x=HG.L+HG.CW+HG.SW/2,y1=g.yb(N-1),y0=top;s+=`<path d="M${x-2.4} ${y1} V${y0-1} M${x+2.4} ${y1} V${y0-1}" stroke="#B9774A" stroke-width=".7"/>`;for(let y=y1-3;y>y0;y-=3.2)s+=`<path d="M${x-2.4} ${y} H${x+2.4}" stroke="#B9774A" stroke-width=".6"/>`;
-    s+=`<rect x="${x-3.6}" y="${y0}" width="7.2" height="${HG.SL}" fill="#FFE9D2" stroke="${OL}" stroke-width=".3"/>`}
-  // 1층 현관(계단 칸 아래)
+  s+=`<path d="M${X-3.2} ${bot} V${bot-8} a3.2 3.2 0 0 1 6.4 0 V${bot}Z" fill="#C98A55" stroke="${OL}" stroke-width=".5"/><circle cx="${X+1.8}" cy="${bot-4}" r=".5" fill="#FFE07A"/>`;
+  for(let f=0;f<N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);const n=7;let p=`M${a.x} ${a.y}`;for(let k=1;k<=n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;p+=` V${y} H${x}`}
+    s+=`<path d="${p} V${a.y}Z" fill="#E9B98B" stroke="${OL}" stroke-width=".45" stroke-linejoin="round"/><path d="M${a.x} ${a.y-7} L${b.x} ${b.y-7}" stroke="#B9774A" stroke-width=".7" stroke-linecap="round"/>`}
+  {const y1=g.yb(N-1),y0=top;s+=`<path d="M${X-2.4} ${y1} V${y0-1} M${X+2.4} ${y1} V${y0-1}" stroke="#B9774A" stroke-width=".7"/>`;for(let y=y1-3;y>y0;y-=3.2)s+=`<path d="M${X-2.4} ${y} H${X+2.4}" stroke="#B9774A" stroke-width=".6"/>`;
+    s+=`<rect x="${X-3.6}" y="${y0}" width="7.2" height="${HG.SL}" fill="#FFE9D2" stroke="${OL}" stroke-width=".3"/>`}
+  s+=`<path d="M${X-3} ${bot+HG.SL} L${X-5} ${T} H${X+5} L${X+3} ${bot+HG.SL}Z" fill="#F3DDB8" stroke="${OL}" stroke-width=".3"/>`;
   return s+'</svg>'}
-function hsCellHTML(g,c){const R=rmS();const r=c.r;const st=`left:${c.x0}%;top:${hsPct(g,c.y0)}%;width:${c.w}%;height:${hsPct(g,c.h)}%`;
-  if(!r)return R.rooms.length<RM_MAXROOM?`<button class="hscell hsadd" style="${st}" data-rmnew><b>＋</b><span>방 만들기</span></button>`:`<div class="hscell hsempty" style="${st}"></div>`;
-  const all=rmAll();const n=all.filter(i=>rmHomeOf(i)===r.id).length;
-  return `<div class="hscell" style="${st}" data-hsroom="${r.id}"><div class="hswall" style="background:${RM_WALL[r.wall].css}"></div><div class="hsfloor" style="background:${RM_FLOOR[r.floor].css}"></div></div><span class="hslab" style="left:${c.x0+1.2}%;top:${hsPct(g,c.y0+1.2)}%">${RM_RT[r.t].e} ${esc(r.name)}${n?` · ${n}`:''}</span>`}
-function hsAtticItems(){return HS_ATTIC.map(([k,x,f])=>{const I=RM_ITEMS[k];if(!I)return null;const w=12;return {k,I,x,y:HG.ROOF,w,f,z:Math.round(HG.ROOF*4)}}).filter(Boolean)}
-function hsItemsHTML(g){let s=hsAtticItems().map(q=>`<div class="hsi" style="left:${q.x}%;top:${hsPct(g,q.y)}%;width:${q.w}%;z-index:${q.z};transform:translate(-50%,-100%) scaleX(${q.f?-1:1})"><svg viewBox="0 0 60 60" width="100%">${q.I.s}</svg></div>`).join('');g.cells.forEach(c=>{if(!c.r)return;c.r.items.forEach(it=>{const q=hsItemGeo(c,it);if(!q)return;
-  s+=`<div class="hsi" data-hsroom="${c.r.id}" style="left:${q.x}%;top:${hsPct(g,q.y)}%;width:${q.w}%;z-index:${q.z};transform:translate(-50%,-100%) scaleX(${it.f?-1:1})"><svg viewBox="0 0 60 60" width="100%">${q.I.s}</svg></div>`})});return s}
-function hsSceneHTML(){const g=hsGeo();const R=rmS();const cats=rmAll().slice(0,30);
-  const catH=cats.map((i,n)=>{const b=BRX[i];if(!b)return '';const ci=Math.max(0,R.rooms.findIndex(r=>r.id===rmHomeOf(i)));const c=g.cells[ci];const x=c.x0+c.w*(.15+((i*37+n*23)%70)/100),y=c.y0+c.h*(.88+((i*13+n*7)%9)/100);
-    return `<div class="hsc rmc" data-rmc="${i}" data-hscell="${ci}" style="left:${x}%;top:${hsPct(g,y)}%;z-index:${Math.round(y*4)+1}">${rmCat(b)}</div>`}).join('');
-  return `<div class="hshouse" id="hsscene" style="aspect-ratio:100/${g.T.toFixed(2)}"><div class="hssky"></div><i class="hssmoke"></i><i class="hssmoke s2"></i>${g.cells.map(c=>hsCellHTML(g,c)).join('')}${hsSvg(g)}${hsItemsHTML(g)}${catH}${!cats.length?'<div class="rmempty">아직 함께 사는 고양이가 없어요.<br>문제 세트를 풀고 숨은 고양이를 찾아 보세요!</div>':''}</div>`}
-function hsToggleHTML(on){return `<div class="hstog"><button class="${on?'on':''}" data-hsv="1">🏠 우리 집 전체</button><button class="${on?'':'on'}" data-hsv="0">🚪 방 하나씩</button></div>`}
+function hsRoomBg(g,p){const r=p.r;const st=`left:${p.x0}%;top:${hsPct(g,p.y0)}%;width:${p.w}%;height:${hsPct(g,p.h)}%`;
+  return `<div class="hscell" style="${st}" data-hsroom="${r.id}"><div class="hswall" style="background:${RM_WALL[r.wall].css}"></div><div class="hsfloor" style="background:${RM_FLOOR[r.floor].css}"></div></div>`}
+function hsLabel(g,p,n){const r=p.r;const x=p.kind==='room'?p.x0+1.2:p.kind==='yard'?3:40;const y=p.kind==='room'?p.y0+1.2:p.kind==='yard'?g.G+1.4:HG.ROOF-15;
+  return `<span class="hslab ${p.kind}" data-hsroom="${r.id}" style="left:${x}%;top:${hsPct(g,y)}%">${RM_RT[r.t].e} ${esc(r.name)}${n?` · 🐱${n}`:''}</span>`}
+function hsItemsHTML(g){let s='';g.places.forEach(p=>{p.r.items.forEach(it=>{const q=hsItemGeo(p,it);if(!q)return;
+  s+=`<div class="hsi" data-hsroom="${p.r.id}" data-hsit="${it.id}" data-k="${it.k}" style="left:${q.x}%;top:${hsPct(g,q.y)}%;width:${q.w}%;z-index:${q.z};transform:translate(-50%,-100%) scaleX(${it.f?-1:1})"><svg viewBox="0 0 60 60" width="100%">${q.I.s}</svg></div>`})});return s}
+function hsSceneHTML(){const g=hsGeo();const cats=rmAll().slice(0,30);const cnt={};
+  const catH=cats.map(i=>{const b=BRX[i];if(!b)return '';const id=rmHomeOf(i);cnt[id]=(cnt[id]||0)+1;const p=hsPlaceOf(g,id);const q=hsFloorPt(p);
+    return `<div class="hsc rmc" data-rmc="${i}" data-hsp="${p.r.id}" style="left:${q.x}%;top:${hsPct(g,q.y)}%;z-index:${Math.round(q.y*4)+1}">${rmCat(b)}</div>`}).join('');
+  const empty=g.cells.filter(c=>!c.r).map(c=>`<button class="hscell hsadd" style="left:${c.x0}%;top:${hsPct(g,c.y0)}%;width:${c.w}%;height:${hsPct(g,c.h)}%" data-rmnew><b>＋</b><span>방 만들기</span></button>`).join('');
+  const yardHit=g.yard.r?`<div class="hsyard" data-hsroom="${g.yard.r.id}" style="top:${hsPct(g,g.G)}%"></div>`:'';
+  const atticHit=g.attic.r?`<div class="hsattic" data-hsroom="${g.attic.r.id}" style="height:${hsPct(g,HG.ROOF)}%"></div>`:'';
+  return `<div class="hshouse" id="hsscene" style="aspect-ratio:100/${g.T.toFixed(2)}"><div class="hssky"></div><i class="hssmoke"></i><i class="hssmoke s2"></i>${yardHit}${atticHit}${g.cells.filter(c=>c.r).map(c=>hsRoomBg(g,c)).join('')}${empty}${hsSvg(g)}${g.places.map(p=>hsLabel(g,p,cnt[p.r.id]||0)).join('')}${hsItemsHTML(g)}${catH}${!cats.length?'<div class="rmempty">아직 함께 사는 고양이가 없어요.<br>문제 세트를 풀고 숨은 고양이를 찾아 보세요!</div>':''}</div>`}
 function hsBodyHTML(){const R=rmS();const n=rmAll().length;let ev='';try{ev=shEvHTML()}catch(e){}let lt='';try{lt=aoLetterHTML()}catch(e){}
-  return `${hsToggleHTML(true)}${lt}${ev}${hsSceneHTML()}
-  <div class="rmbar">${n?`<button class="rmbtn" data-hsseek>🔍 집 전체 숨바꼭질</button>`:''}${R.rooms.length<RM_MAXROOM?`<button class="rmbtn" data-rmnew>＋ 방 만들기</button>`:''}</div>
-  <p class="rmhint">🐾 고양이들이 가운데 계단을 오르내리며 방을 옮겨 다니고, 가구 뒤나 다락방에 숨기도 해요. 방을 누르면 그 방에 들어가 꾸미고, 안아 주고, 셀카를 찍을 수 있어요.</p>`}
-// ---------- 움직임 ----------
-function hsCellOf(el){return HS.g&&HS.g.cells[+el.dataset.hscell]}
-function hsSpots(c){if(!c||!c.r)return [];const o=[];const ar=4/3;c.r.items.forEach(it=>{const I=RM_ITEMS[it.k];if(!I)return;(RM_SPOTS[it.k]||[]).forEach(sp=>{const fx=it.f?(60-sp[0])/60:sp[0]/60;const cx=it.x+(fx-.5)*I.w,cy=it.y-(1-sp[1]/60)*I.w*ar;const q=hsItemGeo(c,it);
-  o.push({x:c.x0+cx/100*c.w,y:c.y0+cy/100*c.h,z:q.z+sp[3],pose:sp[2]})})});return o}
-function hsHides(c){if(!c||!c.r)return [];const ar=4/3;return c.r.items.filter(it=>{const I=RM_ITEMS[it.k];return I&&I.p!=='wall'&&HS_HIDE.includes(it.k)}).map(it=>{const I=RM_ITEMS[it.k];const q=hsItemGeo(c,it);
-  const peek=it.k==='box'?.18:.12;return {x:q.x+(Math.random()-.5)*q.w*.35,y:c.y0+(it.y-I.w*ar*peek)/100*c.h,z:q.z-1}})}
+  return `${lt}${ev}${hsSceneHTML()}
+  <div class="rmbar">${n?`<button class="rmbtn seek" data-hsseek>🔍 집 전체 숨바꼭질</button>`:''}${hsNorm(R).length<RM_MAXROOM-2?`<button class="rmbtn" data-rmnew>＋ 방 만들기</button>`:''}</div>
+  <p class="rmhint">🐾 고양이들은 계단을 오르내리며 방, 다락방, 마당을 자유롭게 돌아다녀요. 방을 누르면 크게 열려서 지금 그 방에 있는 고양이들을 볼 수 있어요.</p>`}
+// ---------- 집 안 움직임 ----------
+function hsPlaceEl(el){return hsPlaceOf(HS.g,+el.dataset.hsp)}
+function hsSpots(p){if(!p)return [];const o=[];const ar=4/3;p.r.items.forEach(it=>{const I=RM_ITEMS[it.k];const q=hsItemGeo(p,it);if(!I||!q)return;(RM_SPOTS[it.k]||[]).forEach(sp=>{const fx=it.f?(60-sp[0])/60:sp[0]/60;const cx=it.x+(fx-.5)*I.w,cy=it.y-(1-sp[1]/60)*I.w*ar;
+  o.push({x:p.x0+cx/100*p.w,y:p.y0+cy/100*p.h,z:q.z+sp[3],pose:sp[2]})})});return o}
+function hsHides(p){if(!p)return [];const ar=4/3;return p.r.items.filter(it=>HS_HIDE.includes(it.k)).map(it=>{const I=RM_ITEMS[it.k];const q=hsItemGeo(p,it);if(!q)return null;
+  const peek=it.k==='box'?.18:.12;return {x:q.x+(Math.random()-.5)*q.w*.35,y:p.y0+(it.y-I.w*ar*peek)/100*p.h,z:q.z-1}}).filter(Boolean)}
 function hsPlace(el,p,dur){const g=HS.g;el.style.transition=dur?`left ${dur}s linear, top ${dur}s linear`:'none';el.style.left=p.x+'%';el.style.top=hsPct(g,p.y)+'%';if(p.z!=null)el.style.zIndex=p.z}
-function hsGo(el,pts,then){const g=HS.g;let k=0;el.classList.add('rmwalk');rmSetPose(el,'sit');clearTimeout(el._t);
+function hsGo(el,pts,then){const g=HS.g;let k=0;el.classList.add('rmwalk');rmSetPose(el,'sit');clearTimeout(el._t);const sp=+(el.dataset.spd||1);
   const step=()=>{if(!el.isConnected)return;if(k>=pts.length){el.classList.remove('rmwalk');then&&then();return}const p=pts[k++];const x0=parseFloat(el.style.left),y0=parseFloat(el.style.top)/100*g.T;
-    const d=Math.hypot(p.x-x0,p.y-y0);const dur=Math.max(.35,d*.11);el.classList.toggle('rmflip',p.x<x0);hsPlace(el,{x:p.x,y:p.y,z:p.z!=null?p.z:Math.round(p.y*4)+1},dur);el._t=setTimeout(step,dur*1000+40)};step()}
-function hsFloorPt(c){return {x:c.x0+c.w*(.1+Math.random()*.8),y:c.y0+c.h*(.86+Math.random()*.11)}}
-function hsRoute(el,to){const g=HS.g;const fr=hsCellOf(el);const pts=[];const fa=fr?fr.f:0,fb=to.f;
-  if(fa<fb){for(let f=fa;f<fb;f++){pts.push(hsStairStart(g,f));pts.push(hsStairEnd(g,f))}}
-  else if(fa>fb){for(let f=fa-1;f>=fb;f--){pts.push(hsStairEnd(g,f));pts.push(hsStairStart(g,f))}}
-  else if(fr&&fr.side!==to.side){pts.push({x:HG.L+HG.CW+HG.SW/2,y:g.yb(fa)-.6})}
-  return pts}
-function hsAttic(el){const g=HS.g;const top=g.cells.reduce((m,c)=>c.f>m.f?c:m,g.cells[0]);const pts=hsRoute(el,top);const x=HG.L+HG.CW+HG.SW/2;
-  pts.push({x,y:g.yb(top.f)-.4});pts.push({x,y:HG.ROOF});const ax=34+Math.random()*32;pts.push({x:ax,y:HG.ROOF,z:5});
-  hsGo(el,pts,()=>{el.dataset.hscell='attic';rmSetPose(el,Math.random()<.6?'sleep':'lie')})}
-function hsShy(el){const i=+el.dataset.rmc;if(i<150)return false;let st=2;try{st=shStage(i)}catch(e){}if(st>=2)return false;const c=hsCellOf(el)||HS.g.cells[0];
-  if(!el._shy){el._shy=1;const h=hsHides(c);const p=h[0]||{x:c.x0+2.5,y:c.y0+c.h*.98,z:Math.round(c.y0*4)+3};if(st===1&&!h.length){p.x=c.x0+c.w*.08}hsPlace(el,p,0);rmSetPose(el,'sit');el.classList.add('shshy')}return true}
-function hsStart(){clearInterval(HS.T);const sc=document.getElementById('hsscene');if(!sc)return;hsGeo();sc.querySelectorAll('.hsc').forEach(hsShy);
-  HS.T=setInterval(()=>{const sc=document.getElementById('hsscene');if(!sc||VIEW!=='room'||!hsOn()){clearInterval(HS.T);return}if(HS.seek)return;const g=HS.g;
-    sc.querySelectorAll('.hsc').forEach(el=>{if(hsShy(el)||el.classList.contains('rmwalk'))return;if(Math.random()<(el._pose==='sleep'?.75:.45))return;el.classList.remove('hshide');
-      const r=Math.random();const real=g.cells.filter(c=>c.r);const cur=hsCellOf(el);
-      if(cur==null||el.dataset.hscell==='attic'){if(r<.5)return;const to=real[Math.floor(Math.random()*real.length)];const x=HG.L+HG.CW+HG.SW/2;const topF=Math.max(...real.map(c=>c.f));
-        const pts=[{x:x,y:HG.ROOF},{x,y:g.yb(topF)-.4}];const tmp={dataset:{hscell:String(g.cells.findIndex(c=>c.f===topF))}};pts.push(...hsRoute(tmp,to));const p=hsFloorPt(to);pts.push(p);
-        hsGo(el,pts,()=>{el.dataset.hscell=to.k;rmSetPose(el,'sit')});return}
-      if(r<.16&&real.length>1){const others=real.filter(c=>c!==cur);const to=others[Math.floor(Math.random()*others.length)];const pts=hsRoute(el,to);pts.push(hsFloorPt(to));hsGo(el,pts,()=>{el.dataset.hscell=to.k;rmSetPose(el,'sit')});return}
-      if(r<.21){hsAttic(el);return}
-      if(r<.45){const s=hsSpots(cur);if(s.length){const p=s[Math.floor(Math.random()*s.length)];hsGo(el,[p],()=>rmSetPose(el,p.pose));return}}
-      if(r<.58){const h=hsHides(cur);if(h.length){const p=h[Math.floor(Math.random()*h.length)];hsGo(el,[p],()=>{el.classList.add('hshide');rmSetPose(el,'sit')});return}}
-      if(r<.68){rmSetPose(el,'sleep');return}if(r<.75){rmSetPose(el,'lie');return}
+    const d=Math.hypot(p.x-x0,p.y-y0);const dur=Math.max(.3,d*.11/sp);el.classList.toggle('rmflip',p.x<x0);hsPlace(el,{x:p.x,y:p.y,z:p.z!=null?p.z:Math.round(p.y*4)+1},dur);el._t=setTimeout(step,dur*1000+40)};step()}
+// 길 찾기: 계단(층 사이), 사다리(다락방), 현관(마당)
+function hsPath(g,A,B){const X=HX(),pts=[];let f;
+  if(A.kind==='yard'){pts.push({x:X,y:g.G+4},{x:X,y:g.yb(0)});f=0}else if(A.kind==='attic'){pts.push({x:X,y:HG.ROOF},{x:X,y:g.yb(g.N-1)-.4});f=g.N-1}else f=A.f;
+  const tf=B.kind==='yard'?0:B.kind==='attic'?g.N-1:B.f;
+  if(f<tf){for(let k=f;k<tf;k++)pts.push(hsStairStart(g,k),hsStairEnd(g,k))}else if(f>tf){for(let k=f-1;k>=tf;k--)pts.push(hsStairEnd(g,k),hsStairStart(g,k))}
+  else if(B.kind!=='room'||A.kind!=='room'||A.side!==B.side)pts.push({x:X,y:g.yb(tf)-.6});
+  if(B.kind==='yard')pts.push({x:X,y:g.yb(0)},{x:X,y:g.G+4});if(B.kind==='attic')pts.push({x:X,y:g.yb(g.N-1)-.4},{x:X,y:HG.ROOF});
+  pts.push(hsFloorPt(B));return pts}
+function hsShy(el){const i=+el.dataset.rmc;if(i<150)return false;let st=2;try{st=shStage(i)}catch(e){}if(st>=2)return false;const p=hsPlaceEl(el);
+  if(!el._shy){el._shy=1;const h=hsHides(p);const q=h[0]||{x:p.x0+2.5,y:p.y0+p.h*.97,z:Math.round(p.y0*4)+3};hsPlace(el,q,0);rmSetPose(el,'sit');el.classList.add('shshy')}return true}
+function hsMove(el,to){const g=HS.g;const from=hsPlaceEl(el);hsGo(el,hsPath(g,from,to),()=>{el.dataset.hsp=to.r.id;hsSetLoc(+el.dataset.rmc,to.r.id);rmSetPose(el,'sit');hsCount()})}
+function hsCount(){const sc=document.getElementById('hsscene');if(!sc)return;const c={};sc.querySelectorAll('.hsc').forEach(el=>{c[el.dataset.hsp]=(c[el.dataset.hsp]||0)+1});
+  sc.querySelectorAll('.hslab').forEach(l=>{const n=c[l.dataset.hsroom]||0;l.textContent=l.textContent.replace(/ · 🐱\d+$/,'')+(n?` · 🐱${n}`:'')})}
+// 고양이 성격(종 특징)에 따라 움직임이 달라요: act 활발함, calm 느긋함
+function hsTemper(i){try{return catTemper(BRX[i])}catch(e){return 'mid'}}
+function hsStart(){clearInterval(HS.T);const sc=document.getElementById('hsscene');if(!sc)return;hsGeo();sc.querySelectorAll('.hsc').forEach(el=>{hsShy(el);const t=hsTemper(+el.dataset.rmc);el.dataset.spd=t==='act'?1.5:t==='calm'?.8:1});
+  HS.T=setInterval(()=>{const sc=document.getElementById('hsscene');if(!sc||VIEW!=='room'){clearInterval(HS.T);return}if(HS.seek)return;const g=HS.g;
+    sc.querySelectorAll('.hsc').forEach(el=>{if(hsShy(el)||el.classList.contains('rmwalk'))return;const tp=hsTemper(+el.dataset.rmc);const rest=el._pose==='sleep'?.75:tp==='calm'?.62:tp==='act'?.25:.45;if(Math.random()<rest)return;
+      const r=Math.random();const cur=hsPlaceEl(el);const others=g.places.filter(p=>p!==cur);const go=tp==='act'?.32:tp==='calm'?.1:.2;
+      if(r<go&&others.length){hsMove(el,others[Math.floor(Math.random()*others.length)]);return}
+      if(r<go+.25){const s=hsSpots(cur);if(s.length){const p=s[Math.floor(Math.random()*s.length)];hsGo(el,[p],()=>rmSetPose(el,tp==='calm'&&p.pose==='sit'?'lie':p.pose));return}}
+      if(r<go+.38){const h=hsHides(cur);if(h.length){const p=h[Math.floor(Math.random()*h.length)];hsGo(el,[p],()=>rmSetPose(el,'sit'));return}}
+      if(r<go+.5){rmSetPose(el,tp==='act'?'stretch':'sleep');return}if(r<go+.58){rmSetPose(el,'lie');return}
       hsGo(el,[hsFloorPt(cur)],()=>rmSetPose(el,Math.random()<.3?'stretch':'sit'))})},2600)}
-// ---------- 집 전체 숨바꼭질 ----------
-function hsSeek(){const sc=document.getElementById('hsscene');if(!sc)return;const cats=[...sc.querySelectorAll('.hsc')];if(!cats.length)return;const g=HS.g;
-  let pool=[];g.cells.forEach(c=>pool.push(...hsHides(c)));hsAtticItems().forEach(q=>pool.push({x:q.x+(Math.random()-.5)*q.w*.3,y:HG.ROOF-q.w*(q.k==='box'?.18:.12),z:q.z-1,attic:1}));
-  for(let f=0;f<g.N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);pool.push({x:a.x+(b.x-a.x)*.15,y:a.y,z:0})}pool=pool.sort(()=>Math.random()-.5);
+// ---------- 숨바꼭질: 가구 뒤 + 열리는 가구(옷장·텐트·트렁크…) 안 ----------
+function hsSeek(){const sc=document.getElementById('hsscene');if(!sc)return;const cats=[...sc.querySelectorAll('.hsc')].sort(()=>Math.random()-.5);if(!cats.length)return;const g=HS.g;
+  const boxes=[...sc.querySelectorAll('.hsi')].filter(d=>RM_BOX.includes(d.dataset.k)).sort(()=>Math.random()-.5);
+  let pool=[];g.places.forEach(p=>pool.push(...hsHides(p)));for(let f=0;f<g.N-1;f++){const a=hsStairStart(g,f),b=hsStairEnd(g,f);pool.push({x:a.x+(b.x-a.x)*.15,y:a.y,z:0})}pool=pool.sort(()=>Math.random()-.5);
   HS.seek={n:cats.length,f:0};sc.classList.add('rmseeking');const cover=document.createElement('div');cover.className='rmcover';cover.innerHTML='<b>🙈 눈 감아요!</b><span>하나, 둘, 셋…</span>';sc.appendChild(cover);
-  cats.forEach(el=>{clearTimeout(el._t);el.classList.remove('rmwalk','hshide','shshy')});
-  setTimeout(()=>{cats.forEach((el,i)=>{const p=pool[i%pool.length];const q=i<pool.length?p:{x:p.x+((i/pool.length)|0)*3,y:p.y,z:p.z};hsPlace(el,q,0);rmSetPose(el,'sit');el.classList.add('rmhid');if(p.attic)el.classList.add('hsatt')});
-    cover.innerHTML=`<b>🔍 집 안에 숨은 고양이 ${cats.length}마리를 찾아 보세요!</b><span>가구 뒤, 욕조 안, 다락방까지 살펴봐요</span>`;hsBadge();setTimeout(()=>cover.classList.add('rmfade'),1700);setTimeout(()=>cover.remove(),2400)},1500)}
+  cats.forEach(el=>{clearTimeout(el._t);el.classList.remove('rmwalk','shshy')});
+  setTimeout(()=>{let bi=0,pi=0;cats.forEach(el=>{rmSetPose(el,'sit');el.classList.add('rmhid');
+      const useBox=bi<boxes.length&&(Math.random()<.45||pi>=pool.length);
+      if(useBox){const d=boxes[bi++];d.dataset.cat=el.dataset.rmc;el.classList.add('rminside');hsPlace(el,{x:parseFloat(d.style.left),y:parseFloat(d.style.top)/100*g.T,z:+d.style.zIndex+1},0);return}
+      const p=pool[pi%Math.max(1,pool.length)]||{x:50,y:g.G+20,z:1};const q=pi<pool.length?p:{x:p.x+((pi/pool.length)|0)*3,y:p.y,z:p.z};pi++;hsPlace(el,q,0)});
+    cover.innerHTML=`<b>🔍 집 안에 숨은 고양이 ${cats.length}마리를 찾아 보세요!</b><span>가구 뒤도 보고, 옷장·텐트·상자는 눌러서 열어 봐요</span>`;hsBadge();setTimeout(()=>cover.classList.add('rmfade'),1900);setTimeout(()=>cover.remove(),2600)},1500)}
 function hsBadge(){const sc=document.getElementById('hsscene');if(!sc||!HS.seek)return;let b=sc.querySelector('.rmsbadge');if(!b){b=document.createElement('div');b.className='rmsbadge';sc.appendChild(b)}b.textContent=`🔍 ${HS.seek.f} / ${HS.seek.n}`}
-function hsFound(el){if(!el.classList.contains('rmhid'))return;el.classList.remove('rmhid');HS.seek.f++;const h=document.createElement('i');h.className='rmheart';h.textContent='💗';el.appendChild(h);
-  el.classList.add('rmfoundpop');setTimeout(()=>el.classList.add('gone'),700);
+function hsFound(el){if(!el.classList.contains('rmhid'))return;el.classList.remove('rmhid','rminside');HS.seek.f++;const h=document.createElement('i');h.className='rmheart';h.textContent='💗';el.appendChild(h);
+  el.classList.add('rmfoundpop');setTimeout(()=>el.classList.add('gone'),800);
   if(HS.seek.f>=HS.seek.n){const R=rmS(),d=today();let msg=`🎉 ${HS.seek.n}마리를 모두 찾았어요!`;if(R.seekDay!==d){R.seekDay=d;if(rmEarn(1))msg+=' 오늘의 숨바꼭질 보너스 ⭐1'}
     HS.seek=null;toast(msg);setTimeout(()=>{if(VIEW==='room')render()},1800)}else hsBadge()}
-// ---------- 이벤트 ----------
-window.addEventListener('click',e=>{const sc=e.target.closest('#hsscene');if(!sc||!HS.seek)return;e.preventDefault();e.stopImmediatePropagation();
-  const hit=[...sc.querySelectorAll('.hsc.rmhid')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8});if(hit)hsFound(hit)},true);
-window.addEventListener('click',e=>{const t=e.target.closest('[data-hsv],[data-hsseek],#hsscene .hscell[data-hsroom],#hsscene .hsi[data-hsroom],#hsscene .hsc.shshy');if(!t)return;
-  if(t.dataset.hsv!=null){e.preventDefault();e.stopImmediatePropagation();const R=rmS();R.hsView=t.dataset.hsv==='1';save();RM_NEW=false;render();return}
+// ---------- 방 크게 보기: 고양이가 드나들어요 ----------
+function hsZoomTick(){const sc=document.getElementById('rmscene');const R=rmS();if(!sc||VIEW!=='room'||RM_TAB!=='room'||!R.zoom){clearInterval(HS.zt);return}
+  if(RM_SEEK||RM_EDIT||(typeof PT!=='undefined'&&PT)||document.querySelector('.camwrap,.camov,#camov'))return;const cur=R.cur;
+  const here=[...sc.querySelectorAll('.rmc')].filter(el=>!el.classList.contains('rmwalk')&&!el.classList.contains('shshy')&&!el._hug);
+  const r=Math.random();
+  if(r<.25&&here.length){const el=here[Math.floor(Math.random()*here.length)];const i=+el.dataset.rmc;try{if(shS().follow===i)return}catch(e){}
+    const others=R.rooms.filter(x=>x.id!==cur);if(!others.length)return;const to=others[Math.floor(Math.random()*others.length)];const side=parseFloat(el.style.left)<50?-8:108;
+    el.classList.add('rmwalk');el.classList.toggle('rmflip',side<0);el.style.transition='left 2.2s linear, top 2.2s linear';el.style.left=side+'%';el.style.top='92%';
+    setTimeout(()=>{el.remove();hsSetLoc(i,to.id);toast(`${rmJ(BRX[i].n,'이','가')} ${rmJ(to.name,'으로')} 놀러 갔어요`)},2300);return}
+  if(r<.5){const shyOf=i=>{if(i<150)return false;try{return shStage(i)<2}catch(e){return false}};const away=rmAll().filter(i=>rmHomeOf(i)!==cur&&!sc.querySelector(`.rmc[data-rmc="${i}"]`)&&!shyOf(i));if(!away.length||sc.querySelectorAll('.rmc').length>=16)return;
+    const i=away[Math.floor(Math.random()*away.length)];const from=R.rooms.find(x=>x.id===rmHomeOf(i));const side=Math.random()<.5?-8:108;
+    const el=document.createElement('div');el.className='rmc rmwalk';el.dataset.rmc=i;el.style.cssText=`left:${side}%;top:92%;z-index:93`;el.innerHTML=rmCat(BRX[i]);el.classList.toggle('rmflip',side>50);sc.appendChild(el);
+    hsSetLoc(i,cur);requestAnimationFrame(()=>requestAnimationFrame(()=>{const x=12+Math.random()*76,y=74+Math.random()*20;el.style.transition='left 2.4s linear, top 2.4s linear';el.style.left=x+'%';el.style.top=y+'%';el.style.zIndex=Math.round(y)+1;
+      setTimeout(()=>{el.classList.remove('rmwalk');el.style.transition='';try{rmSetPose(el,'sit')}catch(e){}},2500)}));
+    toast(`${rmJ(BRX[i].n,'이','가')} ${from?from.name+'에서 ':''}놀러 왔어요`)}}
+// 방 숨바꼭질에도 열리는 가구 안에 숨기
+const _hsRmSeek0=rmSeek;rmSeek=function(){_hsRmSeek0.apply(this,arguments);setTimeout(()=>{const sc=document.getElementById('rmscene');if(!sc||!RM_SEEK)return;const R=rmS();
+  const boxes=R.items.filter(it=>RM_BOX.includes(it.k)).sort(()=>Math.random()-.5);const cats=[...sc.querySelectorAll('.rmc.rmhid')].sort(()=>Math.random()-.5);
+  boxes.forEach((it,k)=>{const el=cats[k];if(!el||Math.random()<.25)return;const d=sc.querySelector(`.rmi[data-rmi="${it.id}"]`);if(!d)return;d.dataset.cat=el.dataset.rmc;el.classList.add('rminside');el.style.left=it.x+'%';el.style.top=(it.y+1)+'%'});
+  const cv=sc.querySelector('.rmcover');if(cv&&boxes.length)cv.insertAdjacentHTML('beforeend','<span>옷장·텐트·상자는 눌러서 열어 봐요</span>')},1560)};
+// ---------- 클릭 ----------
+window.addEventListener('click',e=>{
+  const ri=e.target.closest('#rmscene .rmi');if(ri&&!RM_EDIT){const R=rmS();const it=R.items.find(x=>x.id===+ri.dataset.rmi);if(it&&RM_BOX.includes(it.k)){e.preventDefault();e.stopImmediatePropagation();rmOpenItem(ri,it.k,1700);
+    const ci=ri.dataset.cat;if(ci!=null&&RM_SEEK){delete ri.dataset.cat;const el=document.querySelector(`#rmscene .rmc[data-rmc="${ci}"]`);if(el){el.classList.remove('rminside');setTimeout(()=>rmFound(el),250)}}
+    else if(RM_SEEK)toast('여기는 비어 있어요');return}}
+  const sc=e.target.closest('#hsscene');if(!sc)return;
+  if(HS.seek){e.preventDefault();e.stopImmediatePropagation();const bi=e.target.closest('.hsi');if(bi&&RM_BOX.includes(bi.dataset.k)){rmOpenItem(bi,bi.dataset.k,1700);const ci=bi.dataset.cat;
+      if(ci!=null){delete bi.dataset.cat;const el=sc.querySelector(`.hsc[data-rmc="${ci}"]`);if(el){el.style.zIndex=+bi.style.zIndex+2;setTimeout(()=>hsFound(el),250)}}else toast('여기는 비어 있어요');return}
+    const hit=[...sc.querySelectorAll('.hsc.rmhid:not(.rminside)')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8});if(hit)hsFound(hit);return}
+  const t=e.target.closest('.hsc.shshy,[data-hsroom]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
+  if(t.classList.contains('hsc')){const i=+t.dataset.rmc;const b=BRX[i];const bub=document.createElement('i');bub.className='jsbub jsmini';bub.textContent='💦';t.appendChild(bub);setTimeout(()=>bub.remove(),1600);toast(`${rmJ(b.n,'은','는')} 아직 낯설어해요. 공부하면 마음이 열려요`);return}
+  const R=rmS();R.cur=+t.dataset.hsroom;R.zoom=true;HS.zoomAnim=1;RM_EDIT=false;save();render()},true);
+window.addEventListener('click',e=>{const t=e.target.closest('[data-hsback],[data-hsseek],[data-rmtab="room"]');if(!t)return;const R=rmS();
   if(t.dataset.hsseek!=null){e.preventDefault();e.stopImmediatePropagation();hsSeek();return}
-  if(t.classList.contains('hsc')){e.preventDefault();e.stopImmediatePropagation();const i=+t.dataset.rmc;const b=BRX[i];const H=(()=>{try{return shS()}catch(x){return {adopted:{}}}})();
-    const bub=document.createElement('i');bub.className='jsbub shbub';bub.textContent=H.adopted[i]?'요즘 조금 서먹해…':'…(아직 무서워요)';t.appendChild(bub);setTimeout(()=>bub.remove(),2000);toast(`${rmJ(b.n,'은','는')} 아직 낯설어해요. 공부하면 마음이 열려요`);return}
-  e.preventDefault();e.stopImmediatePropagation();const R=rmS();R.cur=+t.dataset.hsroom;R.hsView=false;save();render()},true);
-// ---------- 기존 화면에 붙이기 ----------
+  if(t.dataset.hsback!=null){e.preventDefault();e.stopImmediatePropagation();R.zoom=false;RM_EDIT=false;RM_NEW=false;RM_SEEK=null;save();render();return}
+  R.zoom=false;RM_NEW=false},true);
+// 방을 만든 뒤에는 '고양이 고르기' 대신 집으로
+window.addEventListener('click',e=>{const t=e.target.closest('[data-rmmk]');if(!t)return;setTimeout(()=>{if(RM_TAB==='cats'){RM_TAB='room';const R=rmS();R.zoom=false;render();toast('새 방이 생겼어요! 고양이들이 곧 놀러 갈 거예요')}},0)},true);
+// ---------- 화면 붙이기 ----------
 const _hsRoomHTML0=roomHTML;
-roomHTML=function(){let s=_hsRoomHTML0.apply(this,arguments);try{if(RM_TAB!=='room'||RM_NEW)return s;const i=s.indexOf('<div class="rmrooms">');if(i<0)return s;
-  if(hsOn()){const j=s.lastIndexOf('</section>');return s.slice(0,i)+hsBodyHTML()+s.slice(j)}
-  let lt='';try{lt=aoLetterHTML()}catch(e){}return s.slice(0,i)+hsToggleHTML(false)+lt+s.slice(i)}catch(e){console.warn('house',e);return s}};
+roomHTML=function(){if(RM_TAB==='cats')RM_TAB='room';const R=rmS();let s=_hsRoomHTML0.apply(this,arguments);try{
+  s=s.replace(/<button class="[^"]*" data-rmtab="cats">[^<]*<\/button>/,'');
+  const i=s.indexOf('<div class="rmrooms">');if(RM_TAB!=='room'||i<0)return s;const j=s.indexOf('</div>',i)+6;
+  s=s.slice(0,i)+s.slice(j);
+  if(RM_NEW){s=s.replace(/<button class="rmshop" data-rmmk="(yard|attic)">.*?<\/button>/g,'');return s.replace('<div class="rmcoin">','<div class="hsback"><button data-hsback>← 우리 집으로</button><b>＋ 새 방</b></div><div class="rmcoin">')}
+  if(!R.zoom){const k=s.lastIndexOf('</section>');s=s.slice(0,i)+hsBodyHTML()+s.slice(k);return s}
+  const cur=rmCur(R);const n=rmLive().length;
+  s=s.replace('<button class="rmbtn" data-rmtab="cats">🐱 식구 고르기</button>','');
+  if(HS_SP.includes(cur.t))s=s.replace('<button class="rmbtn" data-rmdelroom>🗑 이 방 없애기</button>','');
+  if(HS.zoomAnim){s=s.replace('<div class="rmscene" id="rmscene"','<div class="rmscene hszoomin" id="rmscene"');HS.zoomAnim=0}
+  if(rmAll().length)s=s.replace('<div class="rmempty">아직 함께 사는 고양이가 없어요.<br>문제 세트를 풀고 숨은 고양이를 찾아 보세요!</div>','<div class="rmempty">지금은 이곳에 고양이가 없어요.<br>조금 기다리면 놀러 올 거예요 🐾</div>');
+  if(cur.t==='attic')s=s.replace(/(<div class="rmscene[^"]*" id="rmscene">)/,'$1<i class="hsroof"></i>');
+  return s.slice(0,i)+`<div class="hsback"><button data-hsback>← 우리 집으로</button><b>${RM_RT[cur.t].e} ${esc(cur.name)}</b><span>${n?`지금 고양이 ${n}마리가 있어요`:'지금은 아무도 없어요'}</span></div>`+s.slice(i)}catch(e){console.warn('house',e);return s}};
 const _hsWander0=rmWander;
-rmWander=function(){if(hsOn()&&document.getElementById('hsscene')){clearInterval(RM_T);hsStart();return}clearInterval(HS.T);return _hsWander0.apply(this,arguments)};
+rmWander=function(){clearInterval(HS.zt);clearInterval(HS.T);if(RM_TAB==='room'&&document.getElementById('hsscene')){clearInterval(RM_T);hsStart();return}
+  const r=_hsWander0.apply(this,arguments);if(RM_TAB==='room'&&rmS().zoom&&document.getElementById('rmscene'))HS.zt=setInterval(hsZoomTick,7000);return r};
 
 try{if(typeof VIEW!=='undefined'&&VIEW==='room')render()}catch(e){}
 </script><!-- HOUSE:END --></body></html>
