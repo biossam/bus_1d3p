@@ -26,7 +26,7 @@ for a,b in REP:
 # 상점에 마당·다락방 전용 벽지·바닥(c:9)은 안 보이게
 s=s.replace("${Object.entries(RM_WALL).map(","${Object.entries(RM_WALL).filter(([k,o])=>o.c<9).map(").replace("${Object.entries(RM_FLOOR).map(","${Object.entries(RM_FLOOR).filter(([k,o])=>o.c<9).map(")
 css=open(D+'/house.css',encoding='utf-8').read()
-js='\n'.join(open(D+'/'+f,encoding='utf-8').read() for f in ['decor.js','catbody.js','adoptout.js','house.js'])
+js='\n'.join(open(D+'/'+f,encoding='utf-8').read() for f in ['decor.js','catbody.js','adoptout.js','house.js','behave.js'])
 js+="\ntry{if(typeof VIEW!=='undefined'&&VIEW==='room')render()}catch(e){}\n"
 assert not re.search(r'</script',js,re.I)
 blk='\n<!-- HOUSE:BEGIN --><style>'+css+'</style><script>'+js+'</script><!-- HOUSE:END -->'

@@ -119,7 +119,7 @@ function hsFound(el){if(!el.classList.contains('rmhid'))return;el.classList.remo
 // ---------- 방 크게 보기: 고양이가 드나들어요 ----------
 function hsZoomTick(){const sc=document.getElementById('rmscene');const R=rmS();if(!sc||VIEW!=='room'||RM_TAB!=='room'||!R.zoom){clearInterval(HS.zt);return}
   if(RM_SEEK||RM_EDIT||(typeof PT!=='undefined'&&PT)||document.querySelector('.camwrap,.camov,#camov'))return;const cur=R.cur;
-  const here=[...sc.querySelectorAll('.rmc')].filter(el=>!el.classList.contains('rmwalk')&&!el.classList.contains('shshy')&&!el._hug);
+  const here=[...sc.querySelectorAll('.rmc')].filter(el=>!el.classList.contains('rmwalk')&&!el.classList.contains('shshy')&&!el._hug&&!(el._bh>Date.now()));
   const r=Math.random();
   if(r<.25&&here.length){const el=here[Math.floor(Math.random()*here.length)];const i=+el.dataset.rmc;try{if(shS().follow===i)return}catch(e){}
     const others=R.rooms.filter(x=>x.id!==cur);if(!others.length)return;const to=others[Math.floor(Math.random()*others.length)];const side=parseFloat(el.style.left)<50?-8:108;
@@ -140,11 +140,12 @@ const _hsRmSeek0=rmSeek;rmSeek=function(){_hsRmSeek0.apply(this,arguments);setTi
 window.addEventListener('click',e=>{
   const ri=e.target.closest('#rmscene .rmi');if(ri&&!RM_EDIT){const R=rmS();const it=R.items.find(x=>x.id===+ri.dataset.rmi);if(it&&RM_BOX.includes(it.k)){e.preventDefault();e.stopImmediatePropagation();rmOpenItem(ri,it.k,1700);
     const ci=ri.dataset.cat;if(ci!=null&&RM_SEEK){delete ri.dataset.cat;const el=document.querySelector(`#rmscene .rmc[data-rmc="${ci}"]`);if(el){el.classList.remove('rminside');setTimeout(()=>rmFound(el),250)}}
-    else if(RM_SEEK)toast('여기는 비어 있어요');return}}
+    else if(RM_SEEK)toast('여기는 비어 있어요');else if(ri.dataset.bhcat!=null&&typeof bhTap==='function')bhTap(ri);return}}
   const sc=e.target.closest('#hsscene');if(!sc)return;
   if(HS.seek){e.preventDefault();e.stopImmediatePropagation();const bi=e.target.closest('.hsi');if(bi&&RM_BOX.includes(bi.dataset.k)){rmOpenItem(bi,bi.dataset.k,1700);const ci=bi.dataset.cat;
       if(ci!=null){delete bi.dataset.cat;const el=sc.querySelector(`.hsc[data-rmc="${ci}"]`);if(el){el.style.zIndex=+bi.style.zIndex+2;setTimeout(()=>hsFound(el),250)}}else toast('여기는 비어 있어요');return}
     const hit=[...sc.querySelectorAll('.hsc.rmhid:not(.rminside)')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8&&e.clientY>=r.top-8&&e.clientY<=r.bottom+8});if(hit)hsFound(hit);return}
+  {const bi=e.target.closest('.hsi');if(bi&&bi.dataset.bhcat!=null&&typeof bhTap==='function'){e.preventDefault();e.stopImmediatePropagation();bhTap(bi);return}}
   const t=e.target.closest('.hsc.shshy,[data-hsroom]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();
   if(t.classList.contains('hsc')){const i=+t.dataset.rmc;const b=BRX[i];const bub=document.createElement('i');bub.className='jsbub jsmini';bub.textContent='💦';t.appendChild(bub);setTimeout(()=>bub.remove(),1600);toast(`${rmJ(b.n,'은','는')} 아직 낯설어해요. 공부하면 마음이 열려요`);return}
   const R=rmS();R.cur=+t.dataset.hsroom;R.zoom=true;HS.zoomAnim=1;RM_EDIT=false;save();render()},true);
