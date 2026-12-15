@@ -11,10 +11,16 @@ const CAT_KEY=[
  ['밤비노',{sz:.85,bd:'slim',lg:'short',tl:'thin',tm:'act'}],['스핑크스',{bd:'slim',tl:'thin',tm:'act'}],['돈스코이',{bd:'slim',tl:'thin',tm:'act'}],['피터볼드',{bd:'slim',lg:'long',tl:'thin',tm:'act'}],['레브코이',{bd:'slim',lg:'long',tl:'thin'}],['엘프',{bd:'slim',tl:'thin',tm:'act'}],
  ['먼치킨',{sz:.9,lg:'short'}],['민우엣',{sz:.88,lg:'short'}],['스쿠컴',{sz:.82,lg:'short',tl:'curl'}],['맹크스',{bd:'chub',tl:'none'}],['킴릭',{bd:'chub',tl:'none'}],['밥테일',{sz:1.05,tl:'stub'}],['픽시밥',{sz:1.12,tl:'stub'}],
  ['터키시 반',{sz:1.1,tm:'act'}],['터키시 앙고라',{bd:'slim',tm:'act'}],['라이코이',{bd:'slim',tl:'thin',tm:'act'}],['버미즈',{bd:'chub',tm:'act'}],['봄베이',{bd:'chub'}],['통키니즈',{tm:'act'}],['러시안 블루',{bd:'slim'}],['하바나',{bd:'slim'}],['아메리칸 숏헤어',{bd:'chub'}]];
+// 품종별 크기: 실제 몸무게(보통 4~5kg = 1)에 맞춰 눈에 띄게
+const CAT_SZ=[['메인쿤',1.5],['사바나',1.42],['랙돌',1.4],['노르웨이',1.36],['라가머핀',1.34],['시베리안',1.32],['차우시',1.34],['치토',1.34],['터키시 반',1.26],['픽시밥',1.26],
+ ['브리티시',1.22],['샤르트뢰',1.22],['아메리칸 밥테일',1.2],['쿠릴리안',1.18],['하이랜드',1.12],['셀커크',1.12],['버먼',1.12],['스노우슈',1.1],['벵골',1.14],['세렝게티',1.1],['오시캣',1.1],['네벨룽',1.08],['아메리칸 숏헤어',1.08],['페르시안',1.06],['히말라얀',1.06],['토이거',1.04],
+ ['싱가푸라',.66],['스쿠컴',.68],['밤비노',.7],['민우엣',.78],['먼치킨',.8],['데본',.82],['코니시',.86],['코랏',.88],['라펌',.88],['하바나',.9],['발리니즈',.9],['자바니즈',.9],['오리엔탈',.92],['컬러포인트',.9],['재패니즈',.9],['아메리칸 컬',.9],['소코케',.9],['라이코이',.9],['피터볼드',.9],
+ ['샴',.92],['카오 마니',.92],['레브코이',.92],['아비시니안',.92],['통키니즈',.92],['소말리',.94],['러시안 블루',.94],['봄베이',.94],['버미즈',.94],['타이',.94],['스핑크스',.94],['엘프',.96],['이집션',.96],['맹크스',.96]];
+function catSty(T){return T.sz===1?'':` style="scale:${T.sz};transform-origin:50% 100%"`}
 function catTr(b){const f=b.f||'';const t=Object.assign({sz:1,bd:'mid',lg:'mid',tl:'mid',tm:'mid'},((CAT_KEY.find(([k])=>(b.n||'').includes(k))||[])[1])||{});
   if(t.tl==='mid'){if(f.includes('H'))t.tl='thin';else if(f.includes('S'))t.tl='stub';else if(f.includes('L'))t.tl='bushy';else if(f.includes('C'))t.tl='curl'}
   if(t.tl==='ring'&&!f.includes('L'))t.tl='mid';if(t.tl==='ring'||(t.tl==='mid'&&b.p==='t'&&f.includes('L')))t.tl=f.includes('L')?'ring':t.tl;
-  t.long=f.includes('L');t.curly=f.includes('C');t.bald=f.includes('H');t.wpaw=f.includes('W');return t}
+  {const z=CAT_SZ.find(([k])=>(b.n||'').includes(k));if(z)t.sz=z[1]}t.long=f.includes('L');t.curly=f.includes('C');t.bald=f.includes('H');t.wpaw=f.includes('W');return t}
 function catTemper(b){return b?catTr(b).tm:'mid'}
 // 꼬리
 function catTail(b,T,d){const O=RM_OL;const tc=(b.p==='p'||b.p==='v')?b.d:b.b;
@@ -34,7 +40,7 @@ function catMarks(b,T,cx,cy,rx,ry){const d=b.d;let s='';const id='cb'+Math.rando
   return s?`<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><g clip-path="url(#${id})">${s}</g>`:''}
 function catFluff(b,cx,cy,rx,ry){const O=RM_OL;let s='';for(let k=0;k<7;k++){const a=Math.PI*(.15+k*.7/6);const x=cx+Math.cos(a)*rx*.98,y=cy+Math.sin(a)*ry*.98;s+=`<circle cx="${x}" cy="${y}" r="2.4" fill="${b.b}" stroke="${O}" stroke-width="1.2"/>`}
   return s+`<ellipse cx="${cx}" cy="${cy}" rx="${rx-1}" ry="${ry-1}" fill="${b.b}"/>`}
-function catScale(T,inner,ax,ay){return T.sz===1?inner:`<g transform="translate(${ax} ${ay}) scale(${T.sz}) translate(${-ax} ${-ay})">${inner}</g>`}
+function catScale(T,inner){return inner}
 rmCat=function(b){const O=RM_OL;const T=catTr(b);
   const bd={chub:[13.5,10],slim:[10.3,8.2],big:[13,9.6],mid:[12,9]}[T.bd];const lift=T.lg==='long'?3.4:T.lg==='short'?-1.6:0;
   const cx=20,cy=40-lift,rx=bd[0]+(T.lg==='short'?1.6:0),ry=bd[1]-(T.lg==='short'?.8:0);const legTop=cy+ry*.55;const pawC=b.p==='p'?b.d:T.wpaw?'#fff':null;
@@ -43,16 +49,16 @@ rmCat=function(b){const O=RM_OL;const T=catTr(b);
   const body=(T.long?catFluff(b,cx,cy,rx,ry):`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`)+catMarks(b,T,cx,cy,rx,ry);
   const ruff=T.long?`<g fill="#fff" opacity=".55"><circle cx="${cx-3}" cy="${cy-ry+5}" r="3.4"/><circle cx="${cx+2}" cy="${cy-ry+5.5}" r="3.2"/><circle cx="${cx-.5}" cy="${cy-ry+8.5}" r="3"/></g>`:'';
   const head=`<g transform="translate(1,${-1-lift}) scale(.95)">${bFace(b)}</g>`;
-  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}">${catScale(T,tail+legs+body+ruff+head,20,48)}</svg>`};
+  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}"${catSty(T)}>${catScale(T,tail+legs+body+ruff+head,20,48)}</svg>`};
 const _cbPose0=rmPose;
 rmPose=function(b,pose){if(pose==='wave'||pose==='sit'||!['sleep','lie','stretch'].includes(pose))return _cbPose0(b,pose);const O=RM_OL;const T=catTr(b);
   const bd={chub:1.12,slim:.88,big:1.08,mid:1}[T.bd];const tl=d=>catTail(b,T,d);let inner;
   if(pose==='sleep'){const rx=16*bd,ry=7.5*(T.bd==='chub'?1.1:1);inner=`${tl('M6 46c-6 2-8-4-2-6')}${T.long?catFluff(b,22,44,rx,ry):`<ellipse cx="22" cy="44" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`}${catMarks(b,T,22,44,rx,ry)}<g transform="translate(5,15) scale(.72)">${bFace(b,true)}</g><text x="34" y="18" class="rmz">z</text><text x="38" y="11" class="rmz z2">z</text>`}
   else if(pose==='lie'){const rx=15*bd,ry=6.5*(T.bd==='chub'?1.12:1);inner=`${tl('M38 44c6 0 7-6 3-8')}${T.long?catFluff(b,24,44,rx,ry):`<ellipse cx="24" cy="44" rx="${rx}" ry="${ry}" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>`}${catMarks(b,T,24,44,rx,ry)}<path d="M6 49h8M12 49h8" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(-3,13) scale(.78)">${bFace(b)}</g>`}
   else{inner=`${tl('M34 30c6-6 8-12 4-16')}<path d="M6 44c4-6 22-14 30-12 3 1 2 6-1 8-6 3-20 6-29 6z" fill="${b.b}" stroke="${O}" stroke-width="1.6"/>${catMarks(b,T,20,40,12,5)}<path d="M4 48h9M30 46v4" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(-6,20) scale(.68)">${bFace(b)}</g>`}
-  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}">${catScale(T,inner,20,48)}</svg>`};
+  return `<svg viewBox="-2 -2 44 54" class="ct-${T.tm}"${catSty(T)}>${catScale(T,inner,20,48)}</svg>`};
 // 품종 특징 한 줄 (고양이 정보 창에 보여 줘요)
-function catTraitText(b){const T=catTr(b);const a=[];if(T.sz>=1.15)a.push('몸집이 아주 커요');else if(T.sz>=1.05)a.push('몸집이 큰 편');else if(T.sz<=.85)a.push('아주 작은 고양이');else if(T.sz<1)a.push('작은 편');
+function catTraitText(b){const T=catTr(b);const a=[];if(T.sz>=1.3)a.push('몸집이 아주 커요');else if(T.sz>=1.1)a.push('몸집이 큰 편');else if(T.sz<=.82)a.push('아주 작은 고양이');else if(T.sz<.95)a.push('작은 편');
   if(T.lg==='short')a.push('다리가 짧아요');if(T.lg==='long')a.push('다리가 길고 늘씬해요');if(T.bd==='chub')a.push('통통하고 동글동글');if(T.bd==='slim'&&T.lg!=='long')a.push('날씬해요');
   if(T.tl==='none')a.push('꼬리가 없어요');if(T.tl==='stub')a.push('꼬리가 짧고 뭉툭해요');if(T.tl==='ring')a.push('풍성한 꼬리에 고리 무늬');else if(T.tl==='bushy')a.push('꼬리가 풍성해요');if(T.tl==='thin')a.push('꼬리가 가늘고 길어요');if(T.tl==='curl')a.push('곱슬 털');
   if(T.tm==='act')a.push('활발해서 자주 돌아다녀요');if(T.tm==='calm')a.push('느긋해서 잘 누워 있어요');return a.join(' · ')}

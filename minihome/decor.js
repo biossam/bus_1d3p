@@ -59,8 +59,13 @@ Object.assign(RM_FLOOR,{
 RM_RT.yard={n:'마당',e:'🌳',d:'',wall:'garden',floor:'lawn',sp:1,it:[['fence',50,64],['tree',14,88],['flowerbed',78,94],['cathouse',52,90],['bench',34,96]]};
 RM_RT.attic={n:'다락방',e:'🕯',d:'',wall:'attic',floor:'oldwood',sp:1,it:[['trunk',26,90],['box',74,92],['oldchair',52,88],['lantern',88,94]]};
 // 고양이가 먹어도 되는 간식으로 (닭다리 그림 대신)
-const SN={churu:{n:'츄르',e:'🐟'},chicken:{n:'닭가슴살 트릿',e:'🐔'},cookie:{n:'캣닢 트릿',e:'🌿'},cake:{n:'고양이 케이크',e:'🎂'},milk:{n:'고양이 전용 우유',e:'🥛'}};
+const SN={churu:{n:'츄르',e:'🐟'},chicken:{n:'닭가슴살 트릿',e:'🐔'},cookie:{n:'캣닢 트릿',e:'🌿'},milk:{n:'고양이 전용 우유',e:'🥛'}};
 for(const k in SN)if(RM_SNACK[k])Object.assign(RM_SNACK[k],SN[k]);
+// 케이크는 빼고, 매일 먹는 사료와 물을 맨 앞에
+{const old=Object.entries(RM_SNACK).filter(([k])=>k!=='cake');for(const k in RM_SNACK)delete RM_SNACK[k];
+ Object.assign(RM_SNACK,{food:{n:'고양이 사료',c:1,e:'🥣',love:1,g:'food'},water:{n:'깨끗한 물',c:1,e:'💧',love:1,g:'food'}},Object.fromEntries(old));}
+// 이미 산 케이크는 포인트로 돌려줘요
+try{const r=S.room;if(r&&r.snack&&r.snack.cake>0){r.coins=(r.coins||0)+5*r.snack.cake;delete r.snack.cake;save()}else if(r&&r.snack)delete r.snack.cake}catch(e){}
 })();
 // 상자·옷장처럼 열리는 가구
 const RM_BOX=Object.keys(RM_ITEMS).filter(k=>RM_ITEMS[k].box);
